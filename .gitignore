@@ -1,0 +1,6 @@
+node_modules/
+dist/
+__pycache__/
+.DS_Store
+# resultados intermedios de los generadores
+simulaciones/*/out/

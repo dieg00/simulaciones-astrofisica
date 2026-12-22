@@ -1,0 +1,197 @@
+{
+ "disco": "out/disco3",
+ "choques": "out/rocosos_todo",
+ "gigantes": "out/k/todo",
+ "Tinestabilidad": 39.75,
+ "rocosos": {
+  "mercurio": 100,
+  "venus": 103,
+  "tierra": 108,
+  "marte": 116
+ },
+ "seleccion": "Estas simulaciones son caóticas: un cambio minúsculo al empezar lleva a otro sistema solar. Se calcularon 18 variantes de la fase de choques, muchas con el comienzo en común, y también varias de la inestabilidad. Se eligió la combinación más parecida al sistema real, así que muestra una historia posible y no lo probable que es. En la variante elegida sobra un cuerpo de 0,16 masas terrestres entre la Tierra y Marte. La simulación no lo elimina: se retira a mano cuando empieza el empalme. En las demás variantes que siguieron más allá de la inestabilidad faltaba algún planeta o ese cuerpo seguía ahí.",
+ "gigantesFinales": {},
+ "empalmeGigantes": 40,
+ "empalmeRocosos": 60,
+ "duracion": 120,
+ "inicio": 0.17,
+ "nodos": [
+  [
+   0,
+   0
+  ],
+  [
+   0.05,
+   2.0
+  ],
+  [
+   0.09,
+   2.19
+  ],
+  [
+   0.15,
+   2.32
+  ],
+  [
+   0.23,
+   2.9
+  ],
+  [
+   0.28,
+   4.0
+  ],
+  [
+   0.37,
+   10
+  ],
+  [
+   0.46,
+   30
+  ],
+  [
+   0.51,
+   "Tins-0.8"
+  ],
+  [
+   0.64,
+   "Tins+1.2"
+  ],
+  [
+   0.75,
+   "Tcf"
+  ],
+  [
+   0.81,
+   "Te1"
+  ],
+  [
+   0.86,
+   "Tr"
+  ],
+  [
+   1,
+   "FIN"
+  ]
+ ],
+ "marcas": [
+  [
+   0,
+   "0"
+  ],
+  [
+   2.0,
+   "2"
+  ],
+  [
+   2.2,
+   "2,2"
+  ],
+  [
+   2.3,
+   "2,3"
+  ],
+  [
+   2.9,
+   "2,9"
+  ],
+  [
+   4,
+   "4"
+  ],
+  [
+   10,
+   "10"
+  ],
+  [
+   30,
+   "30"
+  ],
+  [
+   "Tins",
+   "40 Ma"
+  ],
+  [
+   "Tcf",
+   "73"
+  ],
+  [
+   "Te1",
+   "174"
+  ],
+  [
+   "Tr",
+   "hace 2 Ma"
+  ],
+  [
+   "FIN-1",
+   "hace 1 Ma"
+  ],
+  [
+   "FIN",
+   "hoy"
+  ]
+ ],
+ "capitulos": [
+  {
+   "T0": 0,
+   "corto": "Origen",
+   "nombre": "Nace el disco",
+   "texto": "Una nube de gas y polvo gira alrededor del Sol recién nacido. El polvo se agrupa en embriones de planeta y, más lejos, en los núcleos de los gigantes. Esta primera etapa es una recreación."
+  },
+  {
+   "T0": 2.0,
+   "corto": "Disco de gas",
+   "nombre": "El Gran Viraje",
+   "texto": "El gas empuja a Júpiter hasta 1,5 UA. Saturno lo alcanza, los dos dan la vuelta y se alejan juntos. A su paso barren lo que hay más allá de la Tierra. Es una hipótesis publicada, no un hecho comprobado."
+  },
+  {
+   "T0": 4,
+   "corto": "Choques",
+   "nombre": "Los choques gigantes",
+   "texto": "Sin gas que los frene, los embriones cruzan sus órbitas y chocan hasta que quedan unos pocos planetas. Los de color acabarán formando parte del planeta de ese color."
+  },
+  {
+   "T0": "Tins-4",
+   "corto": "Inestabilidad",
+   "nombre": "La inestabilidad de los gigantes",
+   "texto": "Los gigantes nacieron muy juntos. Su equilibrio se rompe, se acercan unos a otros y sus órbitas saltan. Neptuno se aleja empujando el disco de cuerpos helados."
+  },
+  {
+   "T0": "Tcf",
+   "corto": "Paso",
+   "nombre": "El paso a las órbitas reales",
+   "texto": "La simulación no termina justo en nuestro sistema solar. Aquí las órbitas y las masas pasan poco a poco de las simuladas a las reales. Es un empalme, no un cálculo."
+  },
+  {
+   "T0": "Te1",
+   "corto": "Calma",
+   "nombre": "Más de 4000 millones de años de calma",
+   "texto": "Las distancias casi no cambian. Las órbitas se alargan, se redondean y se inclinan un poco, una y otra vez, por el tirón de los demás planetas."
+  },
+  {
+   "T0": "Tr",
+   "corto": "Últimos 2 millones de años",
+   "nombre": "El pasado reciente",
+   "texto": "Son los planetas reales, calculados hacia atrás desde sus posiciones del año 2000. La órbita de la Tierra se alarga y se redondea, y ese ritmo influye en las glaciaciones."
+  }
+ ],
+ "eventos": [
+  {
+   "T": 2.31,
+   "rot": "Júpiter da la vuelta a 1,5 UA del Sol."
+  },
+  {
+   "T": "Tins",
+   "rot": "Júpiter expulsa al quinto gigante del sistema solar."
+  },
+  {
+   "k": "tierra",
+   "busca": "ultimo",
+   "rot": "La Tierra absorbe un embrión de {m} masas terrestres, su último gran choque en esta simulación."
+  },
+  {
+   "T": "Tcf",
+   "rot": "Se retira a mano el cuerpo que sobra entre la Tierra y Marte."
+  }
+ ]
+}

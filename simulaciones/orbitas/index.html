@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Las órbitas del sistema solar en 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../comun/tipografia.css">
+<style>
+:root{color-scheme:dark;--bg:#131114;--sup:#1d1a1e;--lin:#3a353b;--ink:#f3eeea;--ink2:#b9b0ae;--luz:#fff0cf}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden}[hidden]{display:none!important}
+body{margin:0;background:#08070a;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+h1{font-size:clamp(22px,2.4vw,32px);line-height:1.05;margin:0;font-weight:650;font-stretch:112%;letter-spacing:-.01em}
+h2{font-size:23px;line-height:1.2;margin:22px 0 8px;font-weight:620}h3{font-size:16px;margin:0;font-weight:620}p{margin:0 0 12px;max-width:68ch}.g{color:var(--ink2)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:rgba(29,26,30,.86);border:1px solid var(--lin);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink2)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.luz{background:var(--luz);color:#231a08;border-color:var(--luz);font-weight:620}:focus-visible{outline:2px solid var(--luz);outline-offset:2px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--luz);background:none}label{display:block}label output{float:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#lienzo:active{cursor:grabbing}
+#rot{position:fixed;inset:0;pointer-events:none;overflow:hidden}#rot div{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:1.2;text-shadow:0 0 5px #08070a,0 0 3px #08070a,0 0 10px #08070a}#rot .ua{color:var(--ink2);font-size:13px}#rot .sel{font-weight:650;font-size:15px}
+#cab{position:fixed;inset:0 0 auto;padding:16px 24px 6px;display:flex;gap:8px 20px;align-items:flex-start;justify-content:space-between;pointer-events:none}#cab>*{pointer-events:auto}#cab nav{flex:none}
+#cuando{margin:6px 0 0;font-size:20px;font-weight:620;font-variant-numeric:tabular-nums;max-width:none;line-height:1.25}#cap{margin:4px 0 0;max-width:62ch;font-size:15px;color:var(--ink2);min-height:68px}#cap b{color:var(--ink);font-weight:620}
+#panel{position:fixed;right:16px;top:86px;width:344px;overflow:auto;background:rgba(19,17,20,.8);border:1px solid var(--lin);border-radius:12px;padding:8px 12px 10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#tab{font-size:14px}#tab th{font-weight:500;color:var(--ink2);text-align:right;padding:3px 0 3px 8px}#tab th:first-child,#tab td:first-child{text-align:left;padding-left:0}#tab td{text-align:right;padding:0 0 0 8px;height:27px;white-space:nowrap}#tab tbody tr{cursor:pointer}#tab tbody tr:hover,#tab tr.on{background:#2b262c}#tab tr.no{opacity:.42}
+#tab button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px}#tab button:focus-visible{outline:2px solid var(--luz)}#tab i,.cl i{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%}
+#ficha{border-top:1px solid var(--lin);margin-top:6px;padding-top:8px;font-size:14px}dl{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;margin:4px 0 8px;font-variant-numeric:tabular-nums}dt,.hoy{color:var(--ink2)}dd{margin:0;text-align:right}
+#ficha button{min-height:34px;font-size:14px}
+#abajo{position:fixed;inset:auto 0 0;padding:8px 24px 10px;background:linear-gradient(transparent,rgba(8,7,10,.92) 20%)}
+#barra{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px}.gr{display:flex;align-items:center}.gr span{font-size:14px;color:var(--ink2);margin-right:8px}.gr button{border-radius:0;min-height:36px;padding:0 11px;font-size:14px;margin-left:-1px}.gr button:first-of-type{border-radius:8px 0 0 8px}.gr button:last-of-type{border-radius:0 8px 8px 0}.gr button:only-of-type{border-radius:8px}
+#tl{display:flex;gap:10px;align-items:stretch}#tl>.pa{display:flex;flex-direction:column;gap:6px;width:112px}#tl .pa button{flex:1;min-height:0;padding:0 8px}#tl .pa select{min-height:34px;font-size:14px;padding:0 8px}
+#tiempo{flex:1;height:176px;display:block;width:100%;cursor:ew-resize;touch-action:pan-y;border-radius:4px}
+#pie{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:13px;color:var(--ink2);margin-top:4px}.cl i{margin-right:6px;border-radius:3px}
+#cajon{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:var(--bg);border-left:1px solid var(--lin);overflow:auto;padding:18px 24px 40px;transform:translateX(102%);transition:transform .25s;visibility:hidden}#cajon.on{transform:none;visibility:visible}#tapa{position:sticky;top:-18px;z-index:2;background:var(--bg);text-align:right;margin:-18px -8px 0;padding:10px 8px 6px}#cajon>div>h2:first-child{margin-top:-36px;padding-right:110px;position:relative;z-index:3;width:max-content;max-width:100%}
+figure{margin:0 0 26px;position:relative}figcaption{margin-bottom:6px}figcaption p{font-size:14px;margin:0;color:var(--ink2)}figure svg{display:block;width:100%;height:230px;overflow:visible}svg text{fill:var(--ink2);font:13px Archivo,system-ui,sans-serif}
+.val td,.val th{padding:7px 0 7px 12px;border-bottom:1px solid var(--lin);text-align:right;vertical-align:top;font-size:15px}.val th{font-weight:500;color:var(--ink2)}.val td:first-child,.val th:first-child{text-align:left;padding-left:0}
+.mandos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 26px;margin:8px 0 10px}.mandos label{color:var(--ink2);font-size:15px}.mandos select{width:100%;margin-top:4px}.ck{display:flex;gap:8px;align-items:center;min-height:44px}.ck input{width:18px;height:18px;accent-color:var(--luz)}
+#etapas td{text-align:left}ul{margin:0 0 12px;padding-left:1.1em}li{margin-bottom:7px;max-width:64ch}a{color:var(--luz)}#sin{position:fixed;inset:40% 10% auto;text-align:center;max-width:none}
+@media(max-width:1420px){#barra{gap:8px 10px}#barra .gr span{display:none}.gr button{padding:0 9px}}
+@media(max-width:1180px){#panel{width:300px}#tab .op{display:none}}
+@media(max-width:899px){#cab{flex-wrap:wrap;padding-inline:12px}#cab nav button{padding:0 10px;font-size:14px;min-height:38px}#cap{font-size:14px}#panel{display:none}#abajo{padding-inline:12px}#barra .gr span{display:none}.gr button{padding:0 9px}#tiempo{height:130px}#tl>.pa{width:86px}#pie{display:none}#play{font-size:14px}.mandos{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:760px){#tiempo{height:130px}}
+@media(prefers-reduced-motion:reduce){#cajon{transition:none}}
+</style></head><body>
+<canvas id="lienzo" role="img" aria-label="Sistema solar en tres dimensiones. Arrastra para girarlo y usa la rueda para acercarte."></canvas><div id="rot"></div>
+<p id="sin" hidden>Este navegador no tiene WebGL 2 activo, así que la escena 3D no se puede dibujar. La línea de tiempo y las gráficas sí funcionan.</p>
+<div id="cab"><div><h1>Las órbitas del sistema solar</h1><p id="cuando">Cargando…</p><p id="cap"></p></div>
+<nav class="fila"><button id="p-lab" aria-pressed="false">Laboratorio</button><button id="p-graf" aria-pressed="false">Gráficas</button><button id="p-real" aria-pressed="false">¿Es real?</button></nav></div>
+<aside id="panel"><table id="tab"><thead><tr><th>Planeta</th><th>UA</th><th>Excentr.</th><th class="op">Inclin.</th></tr></thead><tbody></tbody></table><div id="ficha"></div></aside>
+<div id="abajo"><div id="barra">
+<div class="gr" id="g-vista"><span>Vista</span><button data-v="todo">Todo</button><button data-v="dentro">Planetas rocosos</button></div>
+<div class="gr" id="g-esc"><span>Distancias</span><button data-v="comp" title="La distancia dibujada es la real elevada a 0,4, para que quepan Mercurio y Neptuno">Comprimidas</button><button data-v="real" title="Distancias proporcionales">Reales</button></div>
+<div class="gr" id="g-ver"><span>Mostrar</span><button data-v="hoy" title="Órbitas actuales, en línea discontinua">Órbitas de hoy</button><button data-v="rastro" title="Dónde estaba cada órbita hace un momento">Rastro</button><button data-v="men">Cuerpos menores</button><button data-v="nom">Nombres</button></div>
+<div class="gr"><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button><button id="lado">De canto</button><button id="cenit">Desde arriba</button><button id="centra">Centrar</button></div></div>
+<div id="tl"><div class="pa"><button id="play" class="luz" aria-pressed="false">Reproducir</button><select id="vel" aria-label="Velocidad"><option value="0.35">Lento</option><option value="1" selected>Normal</option><option value="3">Rápido</option></select><button id="volver" hidden>Volver a la historia</button></div><canvas id="tiempo" tabindex="0" role="slider" aria-label="Instante de la historia" aria-valuemin="0" aria-valuemax="1000"></canvas></div>
+<div id="pie"><span>Altura: distancia al Sol en UA, en escala logarítmica. La franja va del perihelio al afelio. El tiempo no es uniforme: cada etapa tiene su propia escala.</span></div></div>
+<div id="cajon" inert><div id="tapa"><button id="cierra">Cerrar</button></div>
+<div id="t-lab" hidden><h2>Laboratorio</h2><p class="g">Aquí el cálculo se hace en tu ordenador, con el mismo integrador de N cuerpos que la historia. La escena va mostrando el resultado mientras avanza.</p>
+ <h2>Otra juventud para los gigantes</h2><p>Los gigantes arrancan en una cadena de resonancias rodeados de un disco de cuerpos helados. El resultado es caótico: con otra semilla sale otro sistema solar. La inestabilidad suele tardar unos minutos en llegar, y algunas veces no llega.</p>
+ <div class="mandos"><label for="l-gig">Gigantes al principio<select id="l-gig"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select></label><label for="l-anos">Duración<select id="l-anos"><option value="10e6">10 millones de años</option><option value="30e6" selected>30 millones de años</option><option value="100e6">100 millones de años</option></select></label>
+ <label for="l-disco">Masa del disco helado <output id="l-discoO"></output><input type="range" id="l-disco" min="5" max="60" step="1" value="25"></label><label for="l-sem">Semilla <output id="l-semO"></output><input type="range" id="l-sem" min="1" max="200" value="7"></label></div>
+ <div class="fila"><button class="luz" id="l-ir1">Calcular</button><button id="l-otra">Otra semilla</button></div>
+ <h2>¿Y si…? A partir de hoy</h2><p>Parte de las posiciones reales de los planetas en el año 2000 y avanza hacia el futuro.</p>
+ <div class="mandos"><label for="l-jup">Masa de Júpiter <output id="l-jupO"></output><input type="range" id="l-jup" min="0" max="20" step="0.5" value="1"></label><label for="l-fut">Duración<select id="l-fut"><option value="2e4">20 000 años</option><option value="1e5" selected>100 000 años</option><option value="1e6">1 millón de años</option></select></label>
+ <label for="l-est">Pasa otra estrella<select id="l-est"><option value="0" selected>No</option><option value="200">A 200 UA</option><option value="60">A 60 UA</option><option value="30">A 30 UA</option><option value="10">A 10 UA</option></select></label><label for="l-sin">Quitar un planeta<select id="l-sin"><option value="" selected>Ninguno</option><option value="1">Venus</option><option value="2">Tierra</option><option value="4">Júpiter</option><option value="5">Saturno</option><option value="7">Neptuno</option></select></label></div>
+ <label class="ck"><input type="checkbox" id="l-rel" checked>Incluir la relatividad general</label>
+ <div class="fila"><button class="luz" id="l-ir2">Calcular</button></div>
+ <p id="l-est2" class="g" role="status" style="margin-top:14px"></p><div class="fila"><button id="l-para" hidden>Parar</button></div><div id="l-res"></div></div>
+<div id="t-graf" hidden><h2>Gráficas</h2><div id="graf"></div></div>
+<div id="t-real" hidden><!-- incluye: datos/real.html --></div></div>
+<script type="application/json" id="historia" src="datos/historia.json"></script>
+<script type="text/plain" id="datos" src="datos/historia.bin"></script>
+<script type="text/plain" id="wasm" src="motor/motor.wasm"></script>
+<script type="text/plain" id="trabajo" src="motor/laboratorio.js"></script>
+<script type="module" src="3d/app.js"></script>
+</body></html>

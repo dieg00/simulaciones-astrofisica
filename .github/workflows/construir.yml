@@ -1,0 +1,56 @@
+name: Construir
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: construir-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run construir
+        env:
+          VERSION: ${{ github.event_name == 'push' && github.run_number || format('de prueba del pull request {0}', github.event.number) }}
+      - run: npm run probar
+      # se descarga desde la página del resumen, sin comprimir, para abrirlo con doble clic
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/simulaciones-astrofisica.html
+          archive: false
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: capturas
+          path: dist/capturas
+          if-no-files-found: ignore
+
+  publicar:
+    if: github.event_name == 'push'
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: simulaciones-astrofisica.html
+      - run: gh release create "v$NUM" simulaciones-astrofisica.html --title "Versión $NUM" --target "$GITHUB_SHA" --generate-notes
+        env:
+          NUM: ${{ github.run_number }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

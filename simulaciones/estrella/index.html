@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Vida de una estrella en 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../comun/tipografia.css">
+<style>
+:root{color-scheme:dark;--bg:#131114;--sup:#1d1a1e;--lin:#3a353b;--ink:#f3eeea;--ink2:#b9b0ae;--luz:#fff0cf;--H:#338ced;--He:#e76624;--C:#00a888;--O:#d28e05;--Ne:#e24d8b;--N:#9887ef;--Si:#b9c94a;--Fe:#a3a9b8;--n:#cfe0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.b{padding-inline:max(4vw,16px)}.b>*{max-width:1240px;margin-inline:auto}
+header{padding-block:20px 6px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;font-weight:650;font-stretch:112%;letter-spacing:-.01em}
+h2{font-size:23px;line-height:1.2;margin:0 0 6px;font-weight:620}
+h3{font-size:16px;margin:0;font-weight:620}
+p{margin:0 0 12px;max-width:68ch}.g{color:var(--ink2)}
+#estado{font-size:18px;margin:6px 0 0;min-height:27px;max-width:none}
+#esc{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+#corte{position:relative;touch-action:pan-y;cursor:crosshair}
+#corte canvas{display:block;width:100%}#anim{position:absolute;inset:0;pointer-events:none}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--sup);border:1px solid var(--lin);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink2)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ir{background:var(--luz);color:#231a08;border-color:var(--luz);font-weight:620}
+:focus-visible{outline:2px solid var(--luz);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--luz);background:none}
+label{display:block}label output{float:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+#mandos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 26px;margin-top:12px}
+#mandos label{color:var(--ink2);font-size:15px}#mandos select{width:100%;margin-top:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+dt{color:var(--ink2)}dd{margin:0;text-align:right}
+.comp i{display:grid;grid-template-columns:3.6em 1fr 4.4em;gap:10px;align-items:center;font-style:normal;font-size:15px;height:24px}
+.comp b{display:block;height:9px;border-radius:0 4px 4px 0;min-width:1px}.comp span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#reac{font-size:15px;color:var(--ink2);min-height:68px}
+section{padding-block:30px 6px}
+#kip{display:block;width:100%;height:300px;cursor:ew-resize;touch-action:pan-y;border-radius:4px}
+.claves{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--ink2)}.claves i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+#graf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 34px}
+figure{margin:0;position:relative}figcaption{margin-bottom:6px}figcaption p{font-size:14px;margin:0;color:var(--ink2)}
+figure svg{display:block;width:100%;height:270px;overflow:visible}svg text{fill:var(--ink2);font:13px Archivo,system-ui,sans-serif}
+#capas{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#capas th,#val th,.val th{font-weight:500;color:var(--ink2);text-align:left}#capas td,#capas th,#val td,#val th,.val td,.val th{padding:8px 14px 8px 0;border-bottom:1px solid var(--lin);vertical-align:top}
+#capas tbody tr{cursor:pointer}#capas tbody tr:hover,#capas tr.on{background:var(--sup)}#capas button{all:unset;cursor:pointer}#capas button:focus-visible{outline:2px solid var(--luz)}
+#capas i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}
+#val,.val{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#val td+td,#val th+th,.val td+td,.val th+th{text-align:right;padding:8px 0 8px 14px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+.scroll{overflow-x:auto}ul{margin:0 0 12px;padding-left:1.1em}li{margin-bottom:7px;max-width:64ch}a{color:var(--luz)}
+footer{padding-block:20px 40px;color:var(--ink2);font-size:14px}
+@media(max-width:900px){#esc,#graf,.dos{grid-template-columns:minmax(0,1fr)}#mandos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#capas .op{display:none}#capas td,#capas th{padding-right:8px;font-size:14px}}
+
+html,body{height:100%;overflow:hidden}body{background:#08070a}[hidden]{display:none!important}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#lienzo:active{cursor:grabbing}
+#lin{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#lin line{stroke:#f3eeea;stroke-opacity:.75}#lin circle{fill:#f3eeea;stroke:#08070a;stroke-width:2}
+#fondo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fondo circle{fill:none;stroke:#b9b0ae;stroke-opacity:.62;stroke-dasharray:2 5}#fondo text{text-anchor:middle;fill:#b9b0ae;paint-order:stroke;stroke:#08070a;stroke-width:4px}#fondo circle.nace{stroke:#fff;stroke-opacity:.95;stroke-dasharray:7 4;stroke-width:1.6}#fondo text.nace{fill:#fff}
+#radio{margin:0;font-size:16px;font-weight:620;max-width:none;min-height:24px}
+#rot{position:fixed;inset:0;pointer-events:none}#rot div{position:absolute;width:196px;line-height:1.25;text-shadow:0 0 6px #08070a,0 0 3px #08070a,0 0 12px #08070a}#rot b{font-weight:620;font-size:15px;display:inline-block}#rot span{display:block;font-size:13px;color:var(--ink2)}#rot .e1{text-align:right}
+#cab{position:fixed;inset:0 0 auto;padding:16px 24px 6px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-start;justify-content:space-between;pointer-events:none}#cab>*{pointer-events:auto}#cab>div{text-shadow:0 0 5px #08070a,0 0 10px #08070a,0 0 2px #08070a}#barra .gr>span,#pie{text-shadow:0 0 5px #08070a,0 0 3px #08070a}
+#cab h1{font-size:clamp(22px,2.4vw,32px)}#estado{margin:4px 0 0;font-size:16px;min-height:24px}#cifras{margin:0;font-size:14px;color:var(--ink2);min-height:21px}
+button,select{background:rgba(29,26,30,.86)}
+#panel{position:fixed;right:16px;top:86px;bottom:262px;width:318px;overflow:auto;background:rgba(19,17,20,.8);border:1px solid var(--lin);border-radius:12px;padding:12px 16px}#panel dl{font-size:14px;margin:2px 0 8px;gap:2px 8px}#panel dd{white-space:nowrap}#panel .comp i{height:21px;font-size:14px}#panel input{height:34px}#reac{font-size:14px;margin:8px 0 0}
+#abajo{position:fixed;inset:auto 0 0;padding:8px 24px 10px;background:linear-gradient(transparent,rgba(8,7,10,.92) 22%)}
+#barra{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}.gr{display:flex;align-items:center}.gr span{font-size:14px;color:var(--ink2);margin-right:8px}.gr button{border-radius:0;min-height:36px;padding:0 11px;font-size:14px;margin-left:-1px}.gr button:first-of-type{border-radius:8px 0 0 8px}.gr button:last-of-type{border-radius:0 8px 8px 0}.gr button:only-of-type{border-radius:8px}
+#kip{height:170px}#fasel{margin:0;font-size:17px;min-height:26px;max-width:none}#fasel b{font-weight:640}#fase{color:var(--ink)}#sello{font-size:13px;padding:2px 8px;border-radius:6px;background:#24332d;color:#9fe0c4;white-space:nowrap;margin-left:6px}#sello.ap{background:#3a2430;color:#f3a9c6}#pie{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;font-size:14px;color:var(--ink2)}#pie .fila button{min-height:36px;font-size:14px}
+#tl{display:flex;gap:10px;align-items:stretch}#tl>button{min-width:104px}#tl canvas{flex:1}#tl .pa{display:flex;flex-direction:column;gap:6px}#tl .pa button{flex:1;min-height:0}
+#rampa{display:flex;align-items:center;gap:8px}#rampa i{width:170px;height:11px;border-radius:3px;background:linear-gradient(90deg,rgb(30,14,22),rgb(86,42,25),rgb(142,94,47),rgb(199,161,107),rgb(255,240,222))}
+#cajon{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);background:var(--bg);border-left:1px solid var(--lin);overflow:auto;padding:18px 24px 40px;transform:translateX(102%);transition:transform .25s;visibility:hidden}#cajon.on{transform:none;visibility:visible}#cajon>div{margin-top:6px}#cierra{position:sticky;top:0;float:right;z-index:2}
+#cajon #graf{grid-template-columns:minmax(0,1fr);gap:26px}#cajon figure svg{height:240px}#cajon #mandos{grid-template-columns:repeat(2,minmax(0,1fr))}#cajon h2{margin:18px 0 8px}
+#sin{position:fixed;inset:40% 10% auto;text-align:center;max-width:none}
+@media(min-width:900px){#cab{flex-wrap:nowrap}#cab nav{flex:none}}
+@media(max-width:899px){#estado,#radio{min-height:48px}#panel{display:none}#kip{height:136px}#cab,#abajo{padding-inline:12px}#barra .gr span{display:none}#tl>button{min-width:0}#cab nav button{padding:0 10px;font-size:14px}.gr button{padding:0 9px}#claves,#pie>span{display:none}#barra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#barra .gr{flex:none}}
+@media(prefers-reduced-motion:reduce){#cajon{transition:none}}
+</style></head><body>
+<canvas id="lienzo" role="img" aria-label="Estrella en tres dimensiones con un corte que muestra sus capas. Arrastra para girarla."></canvas><svg id="fondo" aria-hidden="true"><g id="aros"></g></svg><svg id="lin" aria-hidden="true"></svg><div id="rot"></div>
+<p id="sin" hidden>Este navegador no tiene WebGL 2 activo, así que la estrella 3D no se puede dibujar. El mapa temporal y las gráficas sí funcionan.</p>
+<div id="cab"><div><h1>Vida de una estrella</h1><p id="estado">Cargando el modelo…</p><p id="fasel"><span id="fase"></span> <span id="sello"></span></p><p id="radio"></p><p id="cifras"></p></div>
+<nav class="fila"><button id="p-calc" aria-pressed="false">Calcular otra</button><button id="p-graf" aria-pressed="false">Gráficas</button><button id="p-capas" aria-pressed="false">Capas</button><button id="p-real" aria-pressed="false">¿Es real?</button></nav></div>
+<aside id="panel"><label for="prof" class="g">Profundidad <output id="profO"></output></label><input type="range" id="prof" min="0" max="1000" value="80"><dl id="lect"></dl><div class="comp" id="comp"></div><p id="reac"></p></aside>
+<div id="abajo"><div id="barra">
+<div class="gr" id="vidas"><span>Estrella</span></div>
+<div class="gr" id="g-corte"><span>Corte</span><button data-v="1">Octante</button><button data-v="2">Mitad</button><button data-v="0">Entera</button></div>
+<div class="gr" id="g-tam"><span>Tamaño</span><button data-v="comp3" title="Cámara fija. Las diferencias de radio se comprimen para que la estrella siempre se vea">Comprimido</button><button data-v="real" title="Cámara fija y tamaño proporcional al radio">Real</button><button data-v="igual" title="La estrella siempre ocupa lo mismo">Constante</button></div>
+<div class="gr" id="g-esc"><span>Interior según</span><button data-v="q">Masa</button><button data-v="x">Radio</button><button data-v="l">Log</button></div>
+<div class="gr" id="g-col"><span>Color</span><button data-v="comp">Composición</button><button data-v="temp">Temperatura</button><button data-v="dens">Densidad</button></div>
+<div class="gr"><button id="neu" aria-pressed="true">Neutrinos</button></div>
+<div class="gr"><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button><button id="centra">Centrar</button></div></div>
+<div id="tl"><button id="play" aria-pressed="false">Reproducir</button><canvas id="kip" tabindex="0" role="slider" aria-label="Instante de la vida de la estrella" aria-valuemin="0"></canvas><div class="pa"><button id="sig" aria-label="Modelo siguiente">▶</button><button id="ant" aria-label="Modelo anterior">◀</button></div></div>
+<div id="pie"><div class="claves" id="claves"></div><div id="rampa" hidden><span></span><i></i><span></span></div><span>Vida de la estrella: del centro (abajo) a la superficie (arriba)</span></div></div>
+<div id="cajon" inert><button id="cierra">Cerrar</button>
+<div id="t-calc" hidden><h2>Calcula otra estrella</h2><p class="g">El cálculo se hace en tu ordenador y la estrella va cambiando mientras se resuelve. Una masiva tarda alrededor de un minuto. Una de menos de 8 M☉ recorre toda su vida hasta la enana blanca y puede tardar media hora; puedes parar cuando quieras.</p>
+  <div id="mandos">
+    <label for="masa">Masa <output id="masaO"></output><input type="range" id="masa" min="-301" max="1602" step="1"></label>
+    <label for="helio">Helio inicial <output id="helioO"></output><input type="range" id="helio" min="0.24" max="0.32" step="0.001"></label>
+    <label for="alfa">Longitud de mezcla <output id="alfaO"></output><input type="range" id="alfa" min="1.4" max="2.6" step="0.005"></label>
+    <label for="over">Penetración convectiva <output id="overO"></output><input type="range" id="over" min="0" max="0.3" step="0.01"></label>
+    <label for="metal">Metales iniciales, Z<select id="metal"><option value="001">0,001 (muy pobre)</option><option value="004">0,004</option><option value="010">0,010</option><option value="018">0,018 (solar)</option><option value="030">0,030 (rica)</option></select></label>
+  </div>
+  <div class="fila" style="margin-top:12px"><button id="ir">Calcular su evolución</button><button id="parar" hidden>Parar</button><span id="calc" class="g" role="status"></span></div>
+</div>
+<div id="t-graf" hidden><h2>Gráficas</h2><div id="graf">
+  <figure><figcaption><h3>De qué está hecha</h3><p>Fracción de masa de cada elemento, del centro a la superficie</p></figcaption><svg id="gX"></svg></figure>
+  <figure><figcaption><h3>Dónde se genera la energía</h3><p>erg por gramo y segundo, según la reacción</p></figcaption><svg id="gE"></svg></figure>
+  <figure><figcaption><h3>Temperatura y densidad del centro</h3><p>Recorrido durante toda la vida, en escalas logarítmicas</p></figcaption><svg id="gC"></svg></figure>
+  <figure><figcaption><h3>Diagrama de Hertzsprung-Russell</h3><p>Luminosidad (L☉) frente a temperatura superficial (K)</p></figcaption><svg id="gH"></svg></figure>
+</div></div>
+<div id="t-capas" hidden><h2>Las capas en este instante</h2><div class="scroll"><table id="capas"><thead><tr><th>Composición</th><th>Masa encerrada</th><th class="op">Temperatura (MK)</th><th>Energía sale por</th><th>Quema</th></tr></thead><tbody></tbody></table></div></div>
+<div id="t-real" hidden>
+  <div><h2>¿Es real? La prueba del Sol</h2>
+    <p>Con 1 masa solar y 4570 millones de años, se ajustan dos parámetros (helio inicial y longitud de mezcla) para que L y R sean las del Sol. Todo lo demás es predicción del código.</p>
+    <table id="val"><thead><tr><th></th><th>Este código</th><th>Referencia</th></tr></thead><tbody>
+      <tr><td>Temperatura central</td><td>15,45 MK</td><td>≈ 15,5 MK</td></tr>
+      <tr><td>Base de la zona convectiva</td><td>0,727 R☉</td><td>0,713 R☉</td></tr>
+      <tr><td>Energía por el ciclo CNO</td><td>0,65 %</td><td>0,79 %</td></tr>
+      <tr><td>Neutrinos pp (10¹⁰ cm⁻² s⁻¹)</td><td>5,95</td><td>5,94</td></tr>
+      <tr><td>Neutrinos ⁷Be (10⁹)</td><td>4,59</td><td>4,93</td></tr>
+      <tr><td>Neutrinos ⁸B (10⁶)</td><td>4,25</td><td>5,20</td></tr>
+      <tr><td>Vida en hidrógeno, 5 M☉</td><td>96,5 Ma</td><td>94,0 Ma</td></tr>
+      <tr><td>Vida en hidrógeno, 15 M☉</td><td>12,2 Ma</td><td>10,8 Ma</td></tr></tbody></table>
+ 
+    <p class="g" style="font-size:14px;margin-top:10px">Neutrinos y CNO: valores medidos, <a href="https://arxiv.org/abs/2311.16226">González-García et al. 2024</a>. Vidas: modelos de Ginebra sin rotación, <a href="https://arxiv.org/abs/2201.08645">Yusof et al. 2022</a> (Z = 0,020). La temperatura central es la de los modelos solares estándar y la base convectiva, la heliosísmica.</p>
+    <h2>El futuro del Sol, comparado</h2>
+    <table class="val"><thead><tr><th></th><th>Este código</th><th>Schröder y Smith</th></tr></thead><tbody>
+      <tr><td>Edad en la punta de gigante roja</td><td>12.280 Ma</td><td>12.170 Ma</td></tr>
+      <tr><td>Radio en ese momento</td><td>166 R☉</td><td>256 R☉</td></tr>
+      <tr><td>Luminosidad</td><td>2440 L☉</td><td>2730 L☉</td></tr>
+      <tr><td>Masa que conserva</td><td>0,745 M☉</td><td>0,668 M☉</td></tr>
+      <tr><td>Radio al quemar helio</td><td>9,8 R☉</td><td>11,2 R☉</td></tr>
+      <tr><td>Radio máximo en la AGB</td><td>222 R☉</td><td>149 R☉ (179 en un pulso)</td></tr>
+      <tr><td>Masa al final de la AGB</td><td>0,540 M☉</td><td>0,544 M☉</td></tr></tbody></table>
+    <p class="g" style="font-size:14px;margin-top:10px">Referencia: <a href="https://arxiv.org/abs/0801.4031">Schröder y Smith 2008</a>. Los radios de gigante son lo más incierto: dependen del viento supuesto y de la temperatura de la superficie, que allí baja a 2600 K y aquí a 3150 K. Por eso no está claro si el Sol alcanzará la órbita de la Tierra, que además se alejará al perder masa el Sol.</p></div>
+  <div><h2>Qué se calcula y qué se aproxima</h2>
+    <p>Se resuelven a la vez, en 400 a 800 capas, el equilibrio hidrostático, la conservación de masa y energía y el transporte por radiación o convección. Después se queman y mezclan los elementos y se avanza un paso en el tiempo.</p>
+    <p>La etiqueta junto al nombre de la fase dice en cada instante si lo que ves está calculado o aproximado. En la línea del tiempo, lo aproximado va rayado en rosa.</p>
+    <ul>
+      <li><b>Calculado, del Sol y de 3 M☉:</b> toda la vida, del nacimiento a la enana blanca. Incluye la subida a gigante roja, el destello de helio del Sol segundo a segundo, la segunda gigante roja y la expulsión de la envoltura.</li>
+      <li><b>Calculado, de 5 M☉:</b> hasta que a la envoltura le quedan unas 0,05 M☉. Ahí se vuelve inestable y <a href="https://arxiv.org/abs/1204.3931">deja de haber un modelo en equilibrio</a>.</li>
+      <li><b>Aproximado, de 5 M☉:</b> la pérdida de ese resto y la enana blanca. Es el final calculado de 3 M☉, llevado a la masa, el brillo y el tamaño de este núcleo.</li>
+      <li><b>Calculado, de 20 M☉:</b> hasta agotar el carbono, unos dos años antes del colapso.</li>
+      <li><b>Aproximado, de 20 M☉:</b> la quema de neón, oxígeno y silicio, la supernova y la estrella de neutrones. Duraciones y temperaturas centrales son las de <a href="https://arxiv.org/abs/astro-ph/0211062">Woosley y Heger</a>; las capas internas se reconstruyen a partir del último modelo calculado, y la explosión es ilustrativa.</li>
+      <li><b>Pérdida de masa:</b> no se deduce, se usan fórmulas empíricas (Reimers en la gigante roja, Blöcker en la AGB). En 3 y 5 M☉ se impone al final un superviento de 10⁻⁴ M☉ al año, del orden del más intenso que se observa. De todo eso dependen la masa final y el radio máximo.</li>
+      <li><b>Se salta:</b> los pulsos térmicos de 3 y 5 M☉ y los últimos del Sol, congelando la quema de la capa de helio. Los primeros pulsos del Sol sí se calculan.</li>
+      <li><b>Ajustado:</b> en la segunda gigante roja de las estrellas de más de 2,3 M☉ se refuerza la convección de la envoltura. Sin eso queda sostenida casi solo por la radiación, se vuelve inestable y el cálculo se atasca. Los códigos profesionales hacen algo parecido.</li>
+      <li><b>Datos publicados:</b> tasas nucleares de JINA REACLIB, opacidades OPAL y Ferguson, y pérdidas por neutrinos de Itoh.</li>
+      <li><b>Física simplificada:</b> convección por longitud de mezcla y mezcla instantánea, apantallamiento eléctrico, correcciones de Coulomb, conducción electrónica y una atmósfera gris.</li>
+      <li><b>Falta:</b> rotación, difusión, campos magnéticos y la cristalización de la enana blanca, que retrasa su enfriamiento.</li>
+    </ul>
+    <h2>Qué es ilustrativo en el dibujo 3D</h2>
+    <p>La cámara está fija y la estrella cambia de tamaño con su radio. En «Real» es proporcional. En «Comprimido» el tamaño es el radio elevado a 0,4: un radio 100 veces mayor se ve 6,3 veces más grande, y los anillos siguen la misma regla, así que la comparación con ellos es exacta. El encuadre es fijo para cada estrella: el de su radio máximo.</p>
+    <p>La nebulosa planetaria y los restos de la supernova se dibujan mucho más pequeños de lo que son. A su escala saldrían de la pantalla en pocos años o días.</p>
+    <p>Salen del cálculo el tamaño y posición de cada capa, su composición, dónde hay convección, dónde y cuánto arde, el color de la superficie según su temperatura y el tamaño de sus celdas (limitado cuando serían demasiado pequeñas para verse). El movimiento del gas, el ritmo de los neutrinos, el brillo y las estrellas de fondo son una recreación, y el color de la superficie está algo saturado.</p></div>
+</div></div>
+<script type="application/json" id="nuclear" src="datos/nuclear.json"></script>
+<script type="application/json" id="semillas" src="datos/semillas.json"></script>
+<script type="application/json" id="opacidad_z001" src="datos/opacidad_z001.json"></script>
+<script type="application/json" id="opacidad_z004" src="datos/opacidad_z004.json"></script>
+<script type="application/json" id="opacidad_z010" src="datos/opacidad_z010.json"></script>
+<script type="application/json" id="opacidad_z018" src="datos/opacidad_z018.json"></script>
+<script type="application/json" id="opacidad_z030" src="datos/opacidad_z030.json"></script>
+<script type="text/plain" id="vida_1" src="datos/vida_1.bin.gz"></script>
+<script type="text/plain" id="vida_3" src="datos/vida_3.bin.gz"></script>
+<script type="text/plain" id="vida_5" src="datos/vida_5.bin.gz"></script>
+<script type="text/plain" id="vida_20" src="datos/vida_20.bin.gz"></script>
+<script type="text/plain" id="motor" src="motor.js"></script>
+<script type="text/plain" id="trabajador" src="trabajador.js"></script>
+<script type="module" src="3d/app.js"></script>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Simulaciones de astrofísica</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../comun/tipografia.css">
+<link rel="stylesheet" href="lanzador.css">
+</head>
+<body>
+<main id="menu">
+  <header>
+    <h1>Simulaciones de astrofísica</h1>
+    <label id="busca" hidden>Buscar <input type="search" id="texto" autocomplete="off"></label>
+  </header>
+  <div id="temas" role="group" aria-label="Filtrar por tema"></div>
+  <div id="rejilla"></div>
+  <p id="nada" hidden>Ninguna simulación coincide con esa búsqueda.</p>
+  <footer id="pie"></footer>
+</main>
+<div id="visor" hidden>
+  <nav><button id="volver">← Todas las simulaciones</button><span id="nombre"></span><button id="completa">Pantalla completa</button></nav>
+  <div id="hueco"><p id="aviso" role="status"></p></div>
+</div>
+<!-- @fichas -->
+<!-- @simulaciones -->
+<script type="module" src="lanzador.js"></script>
+</body>
+</html>

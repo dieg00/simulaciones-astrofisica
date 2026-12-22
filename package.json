@@ -1,0 +1,19 @@
+{
+  "name": "simulaciones-astrofisica",
+  "private": true,
+  "description": "Simulaciones interactivas de astrofísica en un solo HTML",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "construir": "node herramientas/construir.mjs",
+    "probar": "node pruebas/navegador.mjs",
+    "miniatura": "node herramientas/miniatura.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}
