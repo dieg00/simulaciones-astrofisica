@@ -6,6 +6,8 @@ Simulaciones interactivas en un solo archivo HTML. Lo abres con doble clic, elig
 
 Vale para Mac, Windows y Linux, con una versión reciente de Chrome, Safari, Firefox o Edge.
 
+**En el móvil**, ábrelo en la web: <https://dieg00.github.io/simulaciones-astrofisica/>. Es el mismo archivo, con los mandos recolocados para la pantalla pequeña. Un iPhone no ejecuta archivos HTML descargados.
+
 | Simulación | Qué se ve |
 |---|---|
 | [Vida de una estrella](simulaciones/estrella/LEEME.md) | La estructura por capas de una estrella, del nacimiento a su final |

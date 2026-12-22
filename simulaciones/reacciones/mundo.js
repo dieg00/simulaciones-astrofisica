@@ -9,6 +9,11 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 export { THREE, RoundedBoxGeometry };
 
+// En pantallas tactiles se dibujan menos pixeles, y aun menos si el aparato no llega a unos 30 cuadros por segundo
+const TACTIL = matchMedia('(pointer:coarse)').matches;
+const nitidez = { max: TACTIL ? 1.5 : 2, n: 0, s: 0,
+  mide(dt, aplica) { if (!TACTIL || dt <= 0 || dt >= 0.1 && !this.n) return; this.s += dt; if (++this.n < 45) return; const m = this.s / this.n; this.n = this.s = 0; if (m > 0.036 && this.max > 0.8) { this.max = Math.max(0.75, this.max * 0.8); aplica(); } } };
+
 export class Visor {
   constructor(lienzo, capa, { fov = 36, pos, mira, brillo = .55, azim = Infinity, ancho = 1.55 }) {
     this.lienzo = lienzo; this.capa = capa; this.ets = new Map(); this.dcha = 0; this.ancho = ancho;
@@ -21,6 +26,12 @@ export class Visor {
     lienzo.style.touchAction = 'pan-y'; this.ini = { p: this.cam.position.clone(), t: c.target.clone() }; this.zoom = 1; this.acerca = 1;
     lienzo.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); this.zum(Math.exp(e.deltaY * .004)); }, { passive: false });
     const sol = new THREE.DirectionalLight('#fff1dc', 2.4); sol.position.set(-6, 14, 10); const fr = new THREE.DirectionalLight('#7f9cff', 1.5); fr.position.set(10, 5, -12); this.esc.add(sol, fr);
+    { // pellizco para acercar
+      const dd = new Map(), sep = () => { const [a, b] = [...dd.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, fin = e => dd.delete(e.pointerId);
+      lienzo.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') dd.set(e.pointerId, [e.clientX, e.clientY]); });
+      lienzo.addEventListener('pointermove', e => { if (!dd.has(e.pointerId)) return; const a = dd.size === 2 && sep(); dd.set(e.pointerId, [e.clientX, e.clientY]); if (a) this.zum(a / Math.max(sep(), 1)); });
+      for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, fin);
+    }
     this.comp = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
     this.comp.addPass(new RenderPass(this.esc, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), brillo, .55, .82); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass());
   }
@@ -28,7 +39,7 @@ export class Visor {
   centra() { this.cam.position.copy(this.ini.p); this.con.target.copy(this.ini.t); this.zoom = 1; this.escAnt = 1; }
   medida() {
     const w = this.lienzo.clientWidth, h = this.lienzo.clientHeight; if (!w || (w === this.w && h === this.h && this.dAnt === this.dcha)) return; this.w = w; this.h = h; this.dAnt = this.dcha;
-    const d = Math.min(devicePixelRatio || 1, 2); this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.comp.setPixelRatio(d); this.comp.setSize(w, h);
+    const d = Math.min(devicePixelRatio || 1, nitidez.max); this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.comp.setPixelRatio(d); this.comp.setSize(w, h);
     this.cam.aspect = w / h; this.cam.setViewOffset(w, h, this.dcha / 2, 0, w, h); this.cam.updateProjectionMatrix();
     this.base = Math.max(1, this.ancho / ((w - this.dcha) / h)); // en pantallas estrechas la cámara se aleja
   }
@@ -37,7 +48,7 @@ export class Visor {
   pinta() {
     const e = this.zoom * this.acerca * (this.base || 1); this.con.update();
     const o = this.cam.position.clone().sub(this.con.target).multiplyScalar(e / (this.escAnt || 1)); this.escAnt = e; this.cam.position.copy(this.con.target).add(o); this.cam.lookAt(this.con.target); this.cam.updateMatrixWorld();
-    this.comp.render();
+    this.comp.render(); { const t = performance.now(), dt = (t - (this.tAnt || t)) / 1000; this.tAnt = t; if (dt < .5) nitidez.mide(dt, () => { this.w = 0; }); }
     for (const [id, el] of this.ets) if (!this.nuevas.has(id)) { el.remove(); this.ets.delete(id); }
     const v = new THREE.Vector3();
     for (const [id, n] of this.nuevas) {

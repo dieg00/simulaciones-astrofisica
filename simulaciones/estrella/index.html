@@ -68,11 +68,35 @@ button,select{background:rgba(29,26,30,.86)}
 @media(min-width:900px){#cab{flex-wrap:nowrap}#cab nav{flex:none}}
 @media(max-width:899px){#estado,#radio{min-height:48px}#panel{display:none}#kip{height:136px}#cab,#abajo{padding-inline:12px}#barra .gr span{display:none}#tl>button{min-width:0}#cab nav button{padding:0 10px;font-size:14px}.gr button{padding:0 9px}#claves,#pie>span{display:none}#barra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#barra .gr{flex:none}}
 @media(prefers-reduced-motion:reduce){#cajon{transition:none}}
+.movil{display:none!important}
+/* Movil: la escena ocupa la pantalla y lo demas se abre desde las pestanas de abajo */
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){
+.movil{display:revert!important}.pc{display:none}button,canvas{touch-action:manipulation}select{font-size:16px!important}
+#cab{display:block;padding:8px 14px 0}#cab h1{display:none}
+#abajo{display:flex;flex-direction:column;gap:8px;padding:8px 10px 0;background:linear-gradient(transparent,rgba(8,7,10,.94) 16px)}
+#panel,#barra,#pie{display:none}#abajo.datos #panel{display:block}#abajo.vista #barra{display:grid}
+#panel{position:static;order:0;width:auto;max-height:38vh;max-height:38dvh;padding:8px 12px;background:var(--bg);overscroll-behavior:contain}
+#barra{order:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:10px;max-height:42vh;max-height:42dvh;overflow:auto;background:var(--bg);border:1px solid var(--lin);border-radius:12px}
+#barra .gr{grid-column:1/-1}#barra .gr span{display:block;flex:none;width:86px;margin:0;font-size:13px}#barra .gr button{flex:1 1 auto;min-height:40px;padding:0 6px;font-size:13px;line-height:1.15}
+#tl{order:3}#tl #play{flex:none;width:52px;min-width:0;min-height:0;padding:0;font-size:0}#play::before{content:'\25B6\FE0E';font-size:20px}#play[aria-pressed=true]::before{content:'\275A\275A';font-size:16px;letter-spacing:1px}
+#abajo nav{order:4;display:flex;flex-wrap:nowrap;gap:0;margin:0 -10px;border-top:1px solid var(--lin);background:#08070a}
+#abajo nav button{flex:1 1 auto;min-height:46px;padding:0 2px;font-size:13px;background:none;border:0;border-radius:0;color:var(--ink2)}#abajo nav button[aria-pressed=true]{color:var(--luz);box-shadow:inset 0 2px var(--luz)}
+#cajon{width:100vw;border:0;padding-inline:16px;overscroll-behavior:contain}
+}
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-height:500px) and (orientation:landscape){
+#cab{right:50%}#abajo{left:50%;top:0;background:#08070a;justify-content:flex-end;padding-left:12px;border-left:1px solid var(--lin)}#panel,#barra{flex:0 1 auto;min-height:0;max-height:none}#tl,#abajo nav{flex:none}#abajo nav{margin-left:-12px}
+}
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){
+#cab>div{height:104px;overflow:hidden}#estado{order:0;margin:0;min-height:0;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fasel{font-size:15px;line-height:1.35;min-height:0}#sello{font-size:12px;padding:1px 6px}#radio{min-height:0;font-size:14px;line-height:1.35;font-weight:400}#cifras{margin-bottom:4px}
+#tl .pa{display:none}#kip{height:128px;touch-action:none}#abajo.vista #pie{display:block;order:2}#pie .claves{font-size:13px;gap:2px 12px}#claves:not([hidden]){display:flex}#barra .gr:nth-last-child(-n+2){grid-column:auto}
+#panel{max-height:30vh;max-height:30dvh}#abajo.vista #tl{display:none}#cajon #mandos{grid-template-columns:minmax(0,1fr)}#cajon h2:first-child{padding-right:96px}
+}
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-height:500px) and (orientation:landscape){#kip{height:180px}#cab>div{height:84px}#radio{display:none}#abajo.datos #tl{display:none}#panel{max-height:none}}
 </style></head><body>
 <canvas id="lienzo" role="img" aria-label="Estrella en tres dimensiones con un corte que muestra sus capas. Arrastra para girarla."></canvas><svg id="fondo" aria-hidden="true"><g id="aros"></g></svg><svg id="lin" aria-hidden="true"></svg><div id="rot"></div>
 <p id="sin" hidden>Este navegador no tiene WebGL 2 activo, así que la estrella 3D no se puede dibujar. El mapa temporal y las gráficas sí funcionan.</p>
 <div id="cab"><div><h1>Vida de una estrella</h1><p id="estado">Cargando el modelo…</p><p id="fasel"><span id="fase"></span> <span id="sello"></span></p><p id="radio"></p><p id="cifras"></p></div>
-<nav class="fila"><button id="p-calc" aria-pressed="false">Calcular otra</button><button id="p-graf" aria-pressed="false">Gráficas</button><button id="p-capas" aria-pressed="false">Capas</button><button id="p-real" aria-pressed="false">¿Es real?</button></nav></div>
+<nav class="fila"><button id="p-vista" class="movil" aria-pressed="false">Vista</button><button id="p-datos" class="movil" aria-pressed="false">Datos</button><button id="p-calc" aria-pressed="false">Calcular<span class="pc"> otra</span></button><button id="p-graf" aria-pressed="false">Gráficas</button><button id="p-capas" aria-pressed="false">Capas</button><button id="p-real" aria-pressed="false">¿Es real?</button></nav></div>
 <aside id="panel"><label for="prof" class="g">Profundidad <output id="profO"></output></label><input type="range" id="prof" min="0" max="1000" value="80"><dl id="lect"></dl><div class="comp" id="comp"></div><p id="reac"></p></aside>
 <div id="abajo"><div id="barra">
 <div class="gr" id="vidas"><span>Estrella</span></div>
@@ -85,7 +109,7 @@ button,select{background:rgba(29,26,30,.86)}
 <div id="tl"><button id="play" aria-pressed="false">Reproducir</button><canvas id="kip" tabindex="0" role="slider" aria-label="Instante de la vida de la estrella" aria-valuemin="0"></canvas><div class="pa"><button id="sig" aria-label="Modelo siguiente">▶</button><button id="ant" aria-label="Modelo anterior">◀</button></div></div>
 <div id="pie"><div class="claves" id="claves"></div><div id="rampa" hidden><span></span><i></i><span></span></div><span>Vida de la estrella: del centro (abajo) a la superficie (arriba)</span></div></div>
 <div id="cajon" inert><button id="cierra">Cerrar</button>
-<div id="t-calc" hidden><h2>Calcula otra estrella</h2><p class="g">El cálculo se hace en tu ordenador y la estrella va cambiando mientras se resuelve. Una masiva tarda alrededor de un minuto. Una de menos de 8 M☉ recorre toda su vida hasta la enana blanca y puede tardar media hora; puedes parar cuando quieras.</p>
+<div id="t-calc" hidden><h2>Calcula otra estrella</h2><p class="g">El cálculo se hace en tu propio aparato y la estrella va cambiando mientras se resuelve. Una masiva tarda alrededor de un minuto. Una de menos de 8 M☉ recorre toda su vida hasta la enana blanca y puede tardar media hora; puedes parar cuando quieras.<span class="movil"> En un móvil irá más despacio, y se detiene si se bloquea la pantalla.</span></p>
   <div id="mandos">
     <label for="masa">Masa <output id="masaO"></output><input type="range" id="masa" min="-301" max="1602" step="1"></label>
     <label for="helio">Helio inicial <output id="helioO"></output><input type="range" id="helio" min="0.24" max="0.32" step="0.001"></label>

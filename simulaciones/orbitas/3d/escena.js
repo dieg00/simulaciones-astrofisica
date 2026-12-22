@@ -52,6 +52,10 @@ void main(){ float r=aD.x,f=aD.y-uT*.5*pow(r,-1.5); vec3 p=vec3(r*cos(f),r*sin(f
 const PUNTO_F = /* glsl */`varying float vA;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,vA*smoothstep(.5,.2,d));}`;
 const PEQ_V = /* glsl */`attribute vec4 aC;uniform float uPx;varying float vA;varying vec3 vC;void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_PointSize=uPx;vC=aC.rgb;vA=aC.a;}`;
 
+// En pantallas tactiles se dibujan menos pixeles, y aun menos si el aparato no llega a unos 30 cuadros por segundo
+const TACTIL = matchMedia('(pointer:coarse)').matches;
+export const nitidez = { max: TACTIL ? 1.5 : 2, n: 0, s: 0,
+  mide(dt, aplica) { if (!TACTIL || dt <= 0 || dt >= 0.1 && !this.n) return; this.s += dt; if (++this.n < 45) return; const m = this.s / this.n; this.n = this.s = 0; if (m > 0.036 && this.max > 0.8) { this.max = Math.max(0.75, this.max * 0.8); aplica(); } } };
 export const TIPOS = { roca: 0, tierra: 1, jupiter: 2, saturno: 3, hielo: 4 };
 const SEG = 220, MAXP = 1400;
 
@@ -111,7 +115,7 @@ export function crearEscena(canvas) {
 
   return {
     U, cam, ctl, gl, sitio, cuerpos,
-    tam(w, h, hu) { W = w; H = h; hueco = hu; const d = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(d); gl.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); U.uRes.value.set(w * d / 2, h * d / 2).divideScalar(d); U.uPx.value = 2.2 * d;
+    tam(w, h, hu) { W = w; H = h; hueco = hu; const d = Math.min(devicePixelRatio || 1, nitidez.max); gl.setPixelRatio(d); gl.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); U.uRes.value.set(w * d / 2, h * d / 2).divideScalar(d); U.uPx.value = 2.2 * d;
       const [t, r, b, l] = hueco, aw = Math.max(w - l - r, 50), ah = Math.max(h - t - b, 50); cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan(14.2 * Math.PI / 180) * h / Math.min(ah * 1.2, aw * 0.95)) * 180 / Math.PI; cam.setViewOffset(w, h, (r - l) / 2, (b - t) / 2, w, h); },
     escala(K, g, tp) { U.uEsc.value.set(K, g); tamP = tp; sol.scale.setScalar(0.014 * tp); corona.scale.setScalar(0.15 * tp); },
     empieza() { usadas = 0; nodo++; },
@@ -131,6 +135,6 @@ export function crearEscena(canvas) {
     cuadro(t, dt) { U.uT.value = t; corona.quaternion.copy(cam.quaternion);
       if (sigue) { const c = cuerpos.get(sigue); if (c && c.visible) { v3.copy(c.position).sub(an); ctl.target.copy(c.position); cam.position.add(v3); an.copy(c.position); } else this.centra(); }
       for (const s of chispas) if (s.visible) { s.edad += dt; const k = s.edad / 1.1; if (k >= 1) { s.visible = false; continue; } s.scale.setScalar(s.tam * tamP * (0.4 + k)); s.material.opacity = (1 - k) ** 2 * 1.4; }
-      ctl.update(); comp.render(); },
+      ctl.update(); comp.render(); nitidez.mide(dt, () => this.tam(W, H, hueco)); },
   };
 }

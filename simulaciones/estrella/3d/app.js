@@ -90,9 +90,11 @@ function rotulos(){
     const d=ds[q],l=ls[2*q],k=ls[2*q+1];q++;const op=ve?1:0;d.style.opacity=l.style.opacity=k.style.opacity=op;if(!ve)return;
     const[X,Y]=E.proyecta(p),al=Math.min(58,(y1-y0-60)/Math.max(L.length,1)),yt=y0+36+j*al;d.style.transform=`translate(${z?x1-196:x0}px,${yt}px)`;
     const w=o.w??=d.firstChild.offsetWidth,xl=z?x1-w-8:x0+w+8;l.setAttribute('x1',xl);l.setAttribute('y1',yt+11);l.setAttribute('x2',X);l.setAttribute('y2',Y);k.setAttribute('cx',X);k.setAttribute('cy',Y)}))}
+// movil: mismas piezas, recolocadas. La consulta es la misma que la de los estilos
+const MOVIL=matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)'),ancho=()=>innerWidth>=900&&!MOVIL.matches,apaisado=()=>MOVIL.matches&&innerWidth>innerHeight;
 const visible=id=>{const e=$(id);return e.offsetParent!==null||getComputedStyle(e).display!=='none'};
-function libre(){const p=visible('panel')&&innerWidth>=900?$('panel').offsetWidth+16:0,k=$('cajon').classList.contains('on')&&innerWidth>=900?$('cajon').offsetWidth:0;return[24,innerWidth-Math.max(p,k)-24,$('cab').offsetHeight,innerHeight-$('abajo').offsetHeight]}
-function medida(){const cj=$('cajon').classList.contains('on')&&innerWidth>=900?$('cajon').offsetWidth:0;$('abajo').style.right=cj+'px';$('panel').style.bottom=$('abajo').offsetHeight+4+'px';const[,x1,y0,y1]=libre();E?.tam(innerWidth,innerHeight,[y0+6,innerWidth-x1-24,innerHeight-y1+6,0])}
+function libre(){const p=visible('panel')&&ancho()?$('panel').offsetWidth+16:0,k=$('cajon').classList.contains('on')&&ancho()?$('cajon').offsetWidth:0;if(apaisado())return[24,$('abajo').offsetLeft-24,$('cab').offsetHeight,innerHeight];return[24,innerWidth-Math.max(p,k)-24,$('cab').offsetHeight,innerHeight-$('abajo').offsetHeight]}
+function medida(){const cj=$('cajon').classList.contains('on')&&ancho()?$('cajon').offsetWidth:0;$('abajo').style.right=cj+'px';$('panel').style.bottom=$('abajo').offsetHeight+4+'px';const[,x1,y0,y1]=libre();E?.tam(innerWidth,innerHeight,[y0+6,innerWidth-x1-24,innerHeight-y1+6,0])}
 
 // ---- mapa temporal ----
 const kc=$('kip'),kb=document.createElement('canvas'),KY=150;let kn=0;
@@ -189,7 +191,12 @@ $('play').onclick=()=>{if(pl)return para();if(i>=F.length-1)i=0;seguir=false;$('
 const grupo=(id,ini,fn)=>{const b=[...$(id).querySelectorAll('button')],p=v=>{b.forEach(e=>e.setAttribute('aria-pressed',e.dataset.v===String(v)));fn(v)};b.forEach(e=>e.onclick=()=>p(e.dataset.v));p(ini);return p};
 // panel lateral con pestanas
 function abre(t){const on=!!t;$('cajon').classList.toggle('on',on);$('cajon').inert=!on;for(const n of['calc','graf','capas','real']){$('t-'+n).hidden=n!==t;$('p-'+n).setAttribute('aria-pressed',n===t)}medida();if(on)pide()}
-for(const n of['calc','graf','capas','real'])$('p-'+n).onclick=()=>abre($('p-'+n).getAttribute('aria-pressed')==='true'?'':n);$('cierra').onclick=()=>abre('');addEventListener('keydown',e=>{if(e.key==='Escape')abre('')});
+for(const n of['calc','graf','capas','real'])$('p-'+n).onclick=()=>abre($('p-'+n).getAttribute('aria-pressed')==='true'?'':n);$('cierra').onclick=()=>abre('');
+const casa=[],lleva=l=>l.forEach(([e,d,r])=>{casa.push([e,e.parentNode,e.nextSibling]);d.insertBefore(e,r||null)}),vuelve=()=>{while(casa.length){const[e,p,s]=casa.pop();p.insertBefore(e,s)}};
+function hoja(h){const c=$('abajo').classList;for(const n of['vista','datos']){const on=n===h&&!c.contains(n);c.toggle(n,on);$('p-'+n).setAttribute('aria-pressed',on)}medida();pide()}
+for(const n of['vista','datos'])$('p-'+n).onclick=()=>hoja(n);
+function coloca(){vuelve();if(MOVIL.matches)lleva([[$('panel'),$('abajo')],[document.querySelector('#cab nav'),$('abajo')],[$('cifras'),$('panel'),$('panel').firstChild]]);hoja('')}
+MOVIL.addEventListener('change',coloca);addEventListener('keydown',e=>{if(e.key==='Escape')abre('')});
 for(const s of['gX','gE']){const m=e=>{const a=$(s)._a;if(!a)return;const q=(e.clientX-$(s).getBoundingClientRect().left-a.m.l)/(a.w-a.m.l-a.m.r);if(q>=0&&q<=1)fijaQ(q)};$(s).addEventListener('pointermove',m);$(s).addEventListener('pointerdown',m)}
 for(const s of['gC','gH'])$(s).addEventListener('pointerdown',e=>{const b=$(s).getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=1e9,k=0;($(s)._p||[]).forEach(([a,c],j)=>{const d=(a-x)**2+(c-y)**2;if(d<m){m=d;k=j}});para();ve(k,1)});
 
@@ -235,7 +242,7 @@ try{E=crearEscena(lz)}catch(e){$('sin').hidden=false}
 if(E){
   // se distingue arrastrar (girar la estrella) de un clic (elegir profundidad)
   let px=0,py=0;lz.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY});
-  lz.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-px,e.clientY-py)<5&&F.length){const r=E.radioEn(e.clientX,e.clientY);if(r>=0)fijaQ(F[i].q[indice(F[i],k=>Pp[k],r)])}});
+  lz.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-px,e.clientY-py)<5&&F.length){const r=E.radioEn(e.clientX,e.clientY);if(r>=0&&MOVIL.matches&&!$('abajo').classList.contains('datos'))hoja('datos');if(r>=0)fijaQ(F[i].q[indice(F[i],k=>Pp[k],r)])}});
   $('mas').onclick=()=>E.acerca(.8);$('menos').onclick=()=>E.acerca(1.25);$('centra').onclick=()=>{E.vista(2.75,1.95,3.35);E.girar(!quieto.matches)};
   E.girar(!quieto.matches);
   grupo('g-corte',1,v=>{corte=+v;E.corte(corte);if(corte===2)E.vista(1.1,.8,4.6);pide()});
@@ -250,5 +257,5 @@ let gr=0,go=0;function gas(dt){
   const k=quieto.matches||!gr?1:1-Math.exp(-dt*7);if(t){gr+=(R-gr)*k;go+=(o-go)*k}else{gr=0;go=0}E.gas(t,gr,go)}
 let t0=0,t1=0;function bucle(ms){requestAnimationFrame(bucle);if(!E||document.hidden)return;const dt=Math.min((ms-t1)/1000,.1);t1=ms;t0+=quieto.matches?0:dt;if(F.length){const o=escala(F[i].r.R);tam=!tam||quieto.matches?o:tam*Math.exp(Math.log(o/tam)*(1-Math.exp(-dt*9)));E.escala(tam);gas(dt)}if(mezE<1){mezE=Math.min(1,mezE+dt/1.1);if(F.length)estrella()}E.cuadro(t0,quieto.matches?0:dt);if(F.length){aros();rotulos()}}
 addEventListener('resize',()=>{medida();pide()});document.fonts?.ready.then(()=>{medida();pide()});
-$('prof').value=qs*1000;abre('');medida();abreVida('1').then(()=>{medida();pide();requestAnimationFrame(bucle)}).catch(()=>{$('estado').textContent='No se pudieron abrir las vidas guardadas: actualiza el navegador.'});
+$('prof').value=qs*1000;abre('');coloca();medida();abreVida('1').then(()=>{medida();pide();requestAnimationFrame(bucle)}).catch(()=>{$('estado').textContent='No se pudieron abrir las vidas guardadas: actualiza el navegador.'});
 window.__app={tam:()=>[tam,E.cam.position.length(),E.cam.fov,...E.silueta(tam)],ir:n=>ve(n,1),n:()=>F.length,E:()=>E};

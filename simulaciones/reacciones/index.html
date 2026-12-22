@@ -50,12 +50,27 @@ ul{margin:0 0 12px;padding-left:1.1em}li{margin-bottom:7px;max-width:64ch}a{colo
 footer{padding-block:20px 40px;color:var(--ink2);font-size:14px}
 @media(max-width:900px){#hero{height:auto}#esce{position:relative;height:440px}#et{height:440px}#panel{position:static;max-height:none;width:auto;background:none;padding:14px max(4vw,16px)}#ayuda{bottom:auto;top:362px}#hero>.zoom{bottom:auto;top:388px}#carta{height:430px}.dos,.tres,#red{grid-template-columns:minmax(0,1fr)}figcaption p,#txt{min-height:0}}
 @media(max-width:560px){#mandos{grid-template-columns:minmax(0,1fr)}#cad button{padding:0 11px}}
+.movil{display:none!important}
+/* Movil: una pestana por bloque. En la primera, la escena queda fija y los mandos se desplazan debajo (o al lado, si esta apaisado) */
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){
+.movil{display:revert!important}button{touch-action:manipulation}select{font-size:16px}h1,header,.solo-pc,#llena{display:none}
+body{padding-bottom:58px}body>[data-p]{display:none}body[data-p=choque]>[data-p=choque],body[data-p=graf]>[data-p=graf],body[data-p=red]>[data-p=red],body[data-p=real]>[data-p=real]{display:block}
+section{padding-block:16px 6px}
+body[data-p=choque]>#hero{--ancho:100%;--alto:42%;display:flex;flex-direction:column;height:calc(100vh - 47px);height:calc(100dvh - 47px)}
+#esce{position:relative;flex:none;width:var(--ancho);height:var(--alto)}#hero>.et{inset:0 auto auto 0;width:var(--ancho);height:var(--alto)}#hero .et span{font-size:13px}#hero .et .gr{font-size:16px}
+#dice{left:12px;top:8px;font-size:16px;line-height:1.25;max-width:calc(var(--ancho) - 24px)}#ayuda{display:none}#hero>.zoom{left:auto;right:calc(100% - var(--ancho) + 8px);bottom:auto;top:calc(var(--alto) - 48px);gap:6px}#hero>.zoom button{min-height:40px;padding:0 12px;font-size:14px}
+#panel{position:static;flex:1;min-height:0;width:auto;max-height:none;overflow:auto;background:var(--bg);border-radius:0;padding:10px 14px 16px;overscroll-behavior:contain}
+#cad,#pasos{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 10px;padding-inline:14px;scrollbar-width:none}#cad button,#pasos button{flex:none}#panel button{min-height:40px;padding-inline:12px;font-size:14px}
+#ec{font-size:20px;margin-bottom:6px}#mv-mandos{margin-bottom:10px}#mandos{grid-template-columns:minmax(0,1fr)}#carta{height:46vh;min-height:220px}.dos,.tres,#red{grid-template-columns:minmax(0,1fr)}figcaption p,#txt{min-height:0}table{font-size:14px}
+#pest{position:fixed;inset:auto 0 0;z-index:5;display:flex!important;background:#08070a;border-top:1px solid var(--lin)}#pest button{flex:1;min-height:46px;padding:0 4px;font-size:13px;background:none;border:0;border-radius:0;color:var(--ink2)}#pest button[aria-pressed=true]{color:var(--luz);box-shadow:inset 0 2px var(--luz)}
+}
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-height:500px) and (orientation:landscape){body[data-p=choque]>#hero{--ancho:54%;--alto:100%;flex-direction:row}#carta{height:62vh}}
 </style>
 </head>
-<body>
+<body data-p="choque">
 <header class="b"><h1>Reacciones nucleares en las estrellas</h1><div class="fila" id="cad"></div></header>
 
-<div id="hero">
+<div id="hero" data-p="choque">
   <canvas id="esce" role="img" aria-label="Escena 3D del choque de los dos núcleos sobre su barrera de energía"></canvas><div class="et" id="et"></div>
   <p id="dice" aria-live="off"></p><p id="sin3d" hidden>Este navegador no puede mostrar gráficos 3D. Prueba con Chrome, Safari o Firefox actualizados.</p>
   <div id="ayuda"><span><i style="background:var(--p)"></i>protón</span><span><i style="background:var(--n)"></i>neutrón</span><span><i style="background:var(--nu)"></i>onda cuántica</span></div>
@@ -67,18 +82,18 @@ footer{padding-block:20px 40px;color:var(--ink2);font-size:14px}
     <button id="pico" aria-pressed="true">Usar la energía más probable</button></div>
   </div>
 </div>
-<div class="b" style="padding-top:12px"><div>
-  <div class="fila"><button id="play">Pausa</button><button id="otra">Repetir</button><button id="rebota">Ver un choque que rebota</button><button id="seguir" aria-pressed="true">Encadenar pasos</button>
+<div class="b solo-pc" style="padding-top:12px"><div>
+  <div class="fila" id="mv-mandos"><button id="play">Pausa</button><button id="otra">Repetir</button><button id="rebota">Ver un choque que rebota</button><button id="seguir" aria-pressed="true">Encadenar pasos</button>
     <label for="vel" class="fila" style="flex:0 1 230px;flex-wrap:nowrap">Velocidad <input type="range" id="vel" min="0.25" max="2.5" step="0.05" value="1"></label><span class="g" style="font-size:15px">Arrastra la escena para girarla.</span></div>
   <div class="fila" id="pasos"></div><p class="g" id="nota"></p></div></div>
 
-<section class="b"><div class="tres">
+<section class="b" data-p="graf"><div class="tres">
   <figure><figcaption><h3>La barrera, de perfil</h3><p id="gPt"></p></figcaption><canvas id="perfil" role="img" aria-label="Energía potencial y onda frente a la distancia"></canvas></figure>
   <figure><figcaption><h3>A qué energía reaccionan</h3><p id="gGt"></p></figcaption><svg id="gG" role="img" aria-label="Pico de Gamow"></svg></figure>
   <figure><figcaption><h3>De dónde sale la energía</h3><p id="gBt"></p></figcaption><svg id="gB" role="img" aria-label="Energía de enlace por nucleón frente al número másico"></svg></figure>
 </div></section>
 
-<section class="b"><div>
+<section class="b" data-p="red"><div>
   <h2>Todas las reacciones a la vez</h2>
   <p class="g">Un gramo de gas a temperatura y densidad fijas. Se resuelven juntas 207 reacciones entre 31 núcleos y se ve cómo unos elementos se convierten en otros. La altura de cada columna indica cuánto hay de ese núcleo, y el grosor de cada arco, cuántas reacciones por segundo lo recorren, ambos en escala logarítmica. Toca un núcleo para ver qué lo crea y qué lo destruye.</p>
   <div id="mandos">
@@ -95,7 +110,7 @@ footer{padding-block:20px 40px;color:var(--ink2);font-size:14px}
   </div>
 </div></section>
 
-<section class="b"><div class="dos">
+<section class="b" data-p="real"><div class="dos">
   <div><h2>Qué está calculado</h2><ul>
     <li>La onda y la probabilidad de atravesar la barrera: ecuación de Schrödinger radial (l = 0), con repulsión de Coulomb y un pozo nuclear cuadrado de 40 MeV.</li>
     <li>La energía de cada reacción, a partir de las masas medidas (AME2020).</li>
@@ -116,7 +131,8 @@ footer{padding-block:20px 40px;color:var(--ink2);font-size:14px}
     <li>AME2020 y NUBASE2020: masas y vidas medias, tomadas de <a href="https://github.com/pynucastro/pynucastro">pynucastro</a>.</li>
     <li><a href="https://arxiv.org/abs/1004.2318">Adelberger et al. (2011)</a>: secciones eficaces de la cadena pp y del ciclo CNO.</li></ul></div>
 </div></section>
-<footer class="b"><p>Simulación de elaboración propia, con datos nucleares publicados.</p></footer>
+<footer class="b" data-p="real"><p>Simulación de elaboración propia, con datos nucleares publicados.</p></footer>
+<nav id="pest" class="movil"><button data-v="choque">Choque</button><button data-v="graf">Gráficas</button><button data-v="red">Red completa</button><button data-v="real">¿Es real?</button></nav>
 <script src="datos.js"></script>
 <script src="fisica.js"></script>
 <script src="cadenas.js"></script>

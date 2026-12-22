@@ -5,3 +5,11 @@ h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.1; font-weight: 650; }
 #mandos { position: fixed; left: 24px; top: 20px; width: 260px; }
 label output { float: right; font-variant-numeric: tabular-nums; }
 input { width: 100%; accent-color: #fff0cf; }
+
+/* Móvil: los mandos bajan al alcance del pulgar. Ver «En el móvil» en CONTRIBUIR.md */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  canvas { height: 100dvh; touch-action: none; }
+  h1 { display: none; }
+  #mandos { left: 16px; right: 16px; top: auto; bottom: 12px; width: auto; }
+  input { height: 40px; }
+}

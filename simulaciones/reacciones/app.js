@@ -88,10 +88,11 @@ function dibuja(dt) {
 }
 
 // ---------- la barrera de perfil (2D, con escalas) ----------
-const cp = $('perfil'), cx = cp.getContext('2d'), HS = 0, HV = 200, HP = 90, H = HV + HP, FY = 'Archivo,system-ui,sans-serif'; let W = 500; const PX = 84;
+const cp = $('perfil'), oculto = e => !e.clientWidth, cx = cp.getContext('2d'), HS = 0, HV = 200, HP = 90, H = HV + HP, FY = 'Archivo,system-ui,sans-serif'; let W = 500; const PX = 84;
 const px = r => PX + (W - 26 - PX) * Math.log(Math.max(r, par.R) / par.R) / Math.log(tun.fin / par.R), pr = x => par.R * Math.exp((x - PX) / (W - 26 - PX) * Math.log(tun.fin / par.R));
 const txt = (s, x, y, c = COL.ink2, t = 13, al = 'left', w = 400) => { cx.font = w + ' ' + t + 'px ' + FY; cx.textAlign = al; cx.fillStyle = c; cx.fillText(s, x, y); };
 function perfil() {
+  if (oculto(cp)) return;
   const dpr = Math.min(devicePixelRatio || 1, 2); W = cp.clientWidth; cp.width = Math.round(W * dpr); cp.height = Math.round(H * dpr); cp.style.height = H + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
   $('gPt').textContent = par ? 'La misma barrera que en la escena, con sus escalas. Abajo, la probabilidad de encontrar a los núcleos a cada distancia.' : 'En este paso no hay barrera: se compara la energía de antes y de después.'; if (par) barrera(); else niveles(1, 'sale');
 }
@@ -159,6 +160,7 @@ function pintaPasos() {
 const esc = (s, a) => `<${s} ${Object.entries(a).map(([k, v]) => k + '="' + v + '"').join(' ')}/>`, tx = (s, x, y, o = '') => `<text x="${x}" y="${y}" ${o}>${s}</text>`;
 let gEsc = null;
 function gGamow() {
+  if (oculto($('gG'))) return;
   const s = $('gG'), w = s.clientWidth, h = s.clientHeight, p = paso(); gEsc = null;
   if (!par || !par.zz) { s.innerHTML = ''; s.style.height = '90px'; $('gGt').textContent = par ? 'Sin barrera de Coulomb no hay pico de Gamow: los neutrones reaccionan a la energía térmica, ' + energia(gam.kT) + '.' : 'En este paso no chocan dos núcleos, así que no hay pico de Gamow. Elige un paso con choque para verlo.'; return; }
   s.style.height = ''; const xm = Math.max(gam.E0 + 1.7 * gam.ancho, p.res ? p.res * 1.25 : 0), b = Math.sqrt(par.EG), X = E => 6 + (w - 12) * E / xm, y1 = 34, y2 = h - 40, Y = v => y2 - (y2 - y1) * v;
@@ -175,6 +177,7 @@ function gGamow() {
   $('gGt').textContent = p.res ? `Aquí manda una resonancia a ${energia(p.res)}: a esa energía la probabilidad se dispara. El pico liso solo muestra lo que pasaría sin ella.` : `La mayoría choca con unos ${energia(gam.kT)}, muy poco para pasar. Reaccionan los pocos más rápidos, alrededor de ${energia(gam.E0)}. Toca la gráfica para elegir la energía.`;
 }
 function gEnlace() {
+  if (oculto($('gB'))) return;
   const s = $('gB'), w = s.clientWidth, h = s.clientHeight, p = paso(), y1 = 14, y2 = h - 40, x1 = 26, X = a => x1 + (w - x1 - 14) * Math.log(a) / Math.log(240), Y = b => y2 - (y2 - y1) * b / 9.4; let o = '';
   for (const b of [0, 2, 4, 6, 8]) o += esc('line', { x1, x2: w - 6, y1: Y(b), y2: Y(b), stroke: COL.lin }) + tx(b, x1 - 8, Y(b) + 4, 'text-anchor="end"');
   for (const a of [1, 2, 4, 12, 56, 238]) o += tx(a, X(a), y2 + 18, 'text-anchor="middle"');
@@ -201,6 +204,7 @@ function calculaRed() {
 const pos = t => (Math.log10(t) - R.t0) / (R.t1 - R.t0 || 1);
 const color = n => FAM[n] || '#b9b0ae';
 function curvas() {
+  R.X = null; if (oculto($('gX'))) return;
   const s = $('gX'), w = s.clientWidth, h = s.clientHeight, x1 = 38, x2 = w - 44, y1 = 8, y2 = h - 38, X = t => x1 + (x2 - x1) * pos(t), Y = v => y2 + (y2 - y1) * Math.max(-5, Math.log10(Math.max(v, 1e-9))) / -5 * -1; const Yv = v => y1 + (y2 - y1) * Math.min(1, -Math.log10(Math.max(v, 1e-9)) / 5); let o = '';
   for (let e = 0; e >= -5; e--) o += esc('line', { x1, x2, y1: Yv(10 ** e), y2: Yv(10 ** e), stroke: COL.lin }) + tx(e ? '10' + SUP(e) : '1', x1 - 6, Yv(10 ** e) + 4, 'text-anchor="end"');
   const us = []; ESP.map((n, i) => [n, i]).filter(([, i]) => R.max[i] > 3e-4).sort((a, b) => R.fo.at(-1).Y[b[1]] * N[b[0]].A - R.fo.at(-1).Y[a[1]] * N[a[0]].A).forEach(([n, i]) => {
@@ -216,7 +220,7 @@ function carta() {
   mapa.pon(ESP.map((n, i) => f.Y[i] * N[n].A), reacPar.map((g, i) => ({ a: net[i] > 0 ? g.a : g.b, b: net[i] > 0 ? g.b : g.a, q: 1 + Math.log10(Math.abs(net[i]) / mx + 1e-99) / 5 })).filter(e => e.q > 0).sort((x, y) => y.q - x.q), sel);
 }
 function pintaR() {
-  const f = R.fo[iR], c = $('cur'); if (c) { const x = R.X(f.t); c.setAttribute('x1', x); c.setAttribute('x2', x); }
+  const f = R.fo[iR], c = $('cur'); if (c && R.X) { const x = R.X(f.t); c.setAttribute('x1', x); c.setAttribute('x2', x); }
   $('lectR').innerHTML = [['Tiempo', tiempo(f.t)], ['Energía por gramo y segundo', num(f.eps) + ' erg'], ['Se escapa en neutrinos', num(100 * f.nu / (Math.abs(f.eps) + f.nu), 2) + ' %'], ['Energía ya liberada', num(f.E) + ' erg/g']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   const q = F.REACS.map((r, i) => [r, (F.Q(r.t.r, r.t.p) - r.nu) * f.fl[i]]), inv = new Map(q.map(e => [e[0].id, e]));
   const net = []; for (const [r, v] of q) { const o = inv.get(r.id.split('>').reverse().join('>')); if (o && o[1] !== 0 && Math.abs(o[1]) > Math.abs(v)) continue; net.push([r, v + (o ? o[1] : 0)]); }
@@ -260,9 +264,17 @@ function cuadro(t) {
   if (visE) { const d = S.andar ? dt * S.vel : 0; if (d) avanza(d); dibuja(d || 1e-5); }
   if (visC && R) { if (andaR) { const v = +$('tR').value + dt * 90; $('tR').step = 'any'; $('tR').value = v; irA(v / 1000); if (v >= 1000) andR(false); } mapa?.pinta(dt, !quieto); }
 }
-const encaja = () => { if (mundo) mundo.v.dcha = innerWidth > 900 ? $('hero').clientWidth - $('panel').offsetLeft + 10 : 0; };
-encaja(); elige(0); anda(S.andar);
-let anW = innerWidth; const ro = new ResizeObserver(() => { encaja(); if (innerWidth === anW) return; anW = innerWidth; perfil(); gGamow(); gEnlace(); curvas(); pintaR(); }); ro.observe($('hero'));
+// móvil: mismas piezas, recolocadas en pestañas. La consulta es la misma que la de los estilos
+const MOVIL = matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)');
+const casa=[],lleva=l=>l.forEach(([e,d,r])=>{casa.push([e,e.parentNode,e.nextSibling]);d.insertBefore(e,r||null)}),vuelve=()=>{while(casa.length){const[e,p,s]=casa.pop();p.insertBefore(e,s)}};
+const graficas = () => { perfil(); gGamow(); gEnlace(); curvas(); pintaR(); };
+function pestana(p) { document.body.dataset.p = p; for (const b of $('pest').children) b.setAttribute('aria-pressed', b.dataset.v === p); scrollTo(0, 0); if (R) graficas(); }
+$('pest').onclick = e => { const b = e.target.closest('button'); if (b) pestana(b.dataset.v); };
+function coloca() { const m = MOVIL.matches, p = $('panel'), i = p.firstElementChild; vuelve(); if (m) lleva([[$('cad'), p, i], [$('pasos'), p, i], [$('mv-mandos'), p, i], [$('nota'), p]]); $('esce').style.touchAction = m ? 'none' : 'pan-y'; encaja(); pestana(document.body.dataset.p); }
+MOVIL.addEventListener('change', coloca); $('llena').hidden = !document.fullscreenEnabled;
+const encaja = () => { if (mundo) mundo.v.dcha = innerWidth > 900 && !MOVIL.matches ? $('hero').clientWidth - $('panel').offsetLeft + 10 : 0; };
+coloca(); elige(0); anda(S.andar);
+let anW = innerWidth; const ro = new ResizeObserver(() => { encaja(); if (innerWidth === anW) return; anW = innerWidth; graficas(); }); ro.observe($('hero'));
 const hot = self.claude?.hot; hot?.snapshot?.(() => ({ c: S.c, k: S.k, T: S.T, rho: S.rho, comp: S.comp }));
 const repon = d => { if (d && CADENAS[d.c]?.pasos[d.k]) { elige(d.c); Object.assign(S, d); todo(); calculaRed(); } }; hot?.ready ? hot.ready(repon) : repon(hot?.data);
 self.__sim = { mundo, mapa, S, avanza, dibuja, elige, todo, estado: () => A, ir: k => { S.k = k; todo(); } };

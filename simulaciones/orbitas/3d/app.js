@@ -10,6 +10,7 @@ const DAT = JSON.parse(txt('historia')), HIS = new Historia(DAT, bytes(txt('dato
 let S = HIS, u = 0, play = false, sel = 'tierra', vista = 'todo', escala = 'comp', E = null, W = 0, H = 0, uHis = 0;
 const ver = { hoy: true, rastro: true, men: true, nom: true }, HOY = {}; for (const k of ORDEN) { const e = HIS.planeta(k, HIS.fin); HOY[k] = [...e]; }
 const exc = (e) => Math.hypot(e[1], e[2]), inc = (e) => 2 * Math.asin(Math.min(1, Math.hypot(e[3], e[4]))) * 180 / Math.PI;
+const MOVIL = matchMedia('(max-width:700px),(pointer:coarse) and (max-height:500px)');
 const info = (k) => PLANETAS[k] || null;
 
 // ---- texto ----
@@ -71,7 +72,7 @@ const cv = $('tiempo'), cx = cv.getContext('2d'); let fondo = null, cw = 0, ch =
 const yDe = (a) => MT_ + (ch - MT_ - MB) * (1 - (Math.log(Math.min(Math.max(a, 0.2), 90)) - Y0) / (Y1 - Y0)), xDe = (v) => ML + v * (cw - ML - 6);
 function pintaFondo() { const d = Math.min(devicePixelRatio || 1, 2); cw = cv.clientWidth; ch = cv.clientHeight; if (!cw) return; cv.width = cw * d; cv.height = ch * d; fondo = document.createElement('canvas'); fondo.width = cv.width; fondo.height = cv.height; const c = fondo.getContext('2d'); c.scale(d, d); c.font = '13px Archivo,system-ui,sans-serif';
   c.fillStyle = 'rgba(19,17,20,.86)'; c.fillRect(ML, 0, cw - ML - 6, ch - MB);
-  const caps = S.capitulos; caps.forEach((p, i) => { const a = xDe(S.uDeT(p.T0)), b = xDe(i + 1 < caps.length ? S.uDeT(caps[i + 1].T0) : 1); if (i % 2) { c.fillStyle = 'rgba(255,255,255,.035)'; c.fillRect(a, 0, b - a, ch - MB); } c.fillStyle = '#d8cfca'; c.save(); c.beginPath(); c.rect(a, 0, b - a - 4, 18); c.clip(); c.fillText(p.corto, a + 6, 14); c.restore(); });
+  const caps = S.capitulos; caps.forEach((p, i) => { const a = xDe(S.uDeT(p.T0)), b = xDe(i + 1 < caps.length ? S.uDeT(caps[i + 1].T0) : 1); if (i % 2) { c.fillStyle = 'rgba(255,255,255,.035)'; c.fillRect(a, 0, b - a, ch - MB); } c.fillStyle = '#d8cfca'; c.save(); c.beginPath(); c.rect(a, 0, b - a - 4, 18); c.clip(); if (!MOVIL.matches || c.measureText(p.corto).width < b - a - 8) c.fillText(p.corto, a + 6, 14); c.restore(); });
   c.textAlign = 'right'; for (const a of [0.5, 1, 2, 5, 10, 20, 40]) { const y = yDe(a); c.strokeStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(ML, y); c.lineTo(cw - 6, y); c.stroke(); if (ch > 150 || a === 1 || a === 5 || a === 20) { c.fillStyle = '#b9b0ae'; c.fillText(es(a), ML - 6, y + 4); } }
   c.save(); c.beginPath(); c.rect(ML, MT_ - 2, cw - ML - 6, ch - MT_ - MB + 2); c.clip();
   const N = Math.round(cw - ML - 6), L = new Map(); for (let i = 0; i <= N; i++) { const T = S.TdeU(i / N); for (const { k, e, dest } of S.grandes(T)) { let l = L.get(k); if (!l) L.set(k, l = { p: [], dest }); const x = exc(e); l.p.push([i, e[0], e[0] * (1 - x), e[0] * (1 + x)]); } }
@@ -140,10 +141,17 @@ $('l-ir2').onclick = () => { const j = lee('l-jup'), s = $('l-sin').value, sin =
 $('l-para').onclick = () => { serie++; Wk.postMessage({ parar: 1 }); $('l-para').hidden = true; $('l-est2').textContent = 'Cálculo parado.'; nueva.vivo = false; };
 $('volver').onclick = () => { if (nueva && nueva.vivo) $('l-para').click(); cambia(HIS); ve(uHis); };
 
+// ---- movil: mismas piezas, recolocadas. La consulta es la misma que la de los estilos ----
+const casa=[],lleva=l=>l.forEach(([e,d,r])=>{casa.push([e,e.parentNode,e.nextSibling]);d.insertBefore(e,r||null)}),vuelve=()=>{while(casa.length){const[e,p,s]=casa.pop();p.insertBefore(e,s)}};
+function pestana(h) { const c = $('abajo').classList; for (const n of ['vista', 'datos']) { const on = n === h && !c.contains(n); c.toggle(n, on); $('p-' + n).setAttribute('aria-pressed', on); } medir(); }
+for (const n of ['vista', 'datos']) $('p-' + n).onclick = () => pestana(n);
+function coloca() { vuelve(); if (MOVIL.matches) lleva([[$('panel'), $('abajo')], [document.querySelector('#cab nav'), $('abajo')]]); pestana(''); }
+MOVIL.addEventListener('change', coloca);
+
 // ---- bucle ----
-function medir() { W = innerWidth; H = innerHeight; const m = W < 900, d = hoja && !m ? Math.min(640, W) : m ? 0 : $('panel').offsetWidth + 16; $('panel').style.maxHeight = (H - 86 - $('abajo').offsetHeight - 6) + 'px'; $('abajo').style.right = (hoja && !m ? d : 0) + 'px'; if (E) E.tam(W, H, [m ? 150 : 70, d, $('abajo').offsetHeight - 14, 0]); pideTiempo(); }
+function medir() { W = innerWidth; H = innerHeight; const mv = MOVIL.matches, m = mv || W < 900, d = hoja && !m ? Math.min(640, W) : m ? 0 : $('panel').offsetWidth + 16; $('panel').style.maxHeight = mv ? '' : (H - 86 - $('abajo').offsetHeight - 6) + 'px'; $('abajo').style.right = (hoja && !m ? d : 0) + 'px'; if (E) E.tam(W, H, !mv ? [m ? 150 : 70, d, $('abajo').offsetHeight - 14, 0] : W > H ? [$('cab').offsetHeight, W - $('abajo').offsetLeft, 0, 0] : [$('cab').offsetHeight, 0, $('abajo').offsetHeight - 8, 0]); pideTiempo(); }
 let ant = 0, quieto = false; function cuadro(ms) { if (!quieto) requestAnimationFrame(cuadro); const t = ms / 1000, dt = Math.min(t - ant, 0.1); ant = t; if (play) { ve(u + dt * lee('vel') / DAT.duracion, true); if (u >= 1) para(); } if (t - tPanel > 0.12) { tPanel = t; panel(); } if (E) dibuja(t, dt); }
 hazPanel(); marcaBot(); try { E = crearEscena($('lienzo')); ponEscala(); } catch (e) { console.error(e); $('sin').hidden = false; }
 let pul = null; $('lienzo').addEventListener('pointerdown', (e) => { pul = [e.clientX, e.clientY]; }); $('lienzo').addEventListener('pointerup', (e) => { if (!pul || Math.hypot(e.clientX - pul[0], e.clientY - pul[1]) > 5) return; let m = 26, k = null; for (const [n, s] of pos) { if (!filas[n]) continue; const q = E.proyecta(s), d = Math.hypot(q[0] - e.clientX, q[1] - e.clientY); if (d < m) { m = d; k = n; } } if (k) elige(k); });
-addEventListener('resize', medir); medir(); ve(DAT.inicio); requestAnimationFrame(cuadro); document.fonts && document.fonts.ready.then(pideTiempo);
+addEventListener('resize', medir); coloca(); ve(DAT.inicio); requestAnimationFrame(cuadro); document.fonts && document.fonts.ready.then(pideTiempo);
 window.__orb = { ve, para: () => { quieto = true; }, uno: (t, dt) => { ant = t; dibuja(t, dt); panel(); }, H: HIS, get S() { return S; }, get E() { return E; } };

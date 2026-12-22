@@ -13,8 +13,8 @@ export async function abreNavegador() {
   });
   return {
     cierra: () => nav.close(),
-    async pagina(hash = '', tam = { width: 1440, height: 900 }) {
-      const ctx = await nav.newContext({ viewport: tam, reducedMotion: 'no-preference' }), fallos = [];
+    async pagina(hash = '', tam = { width: 1440, height: 900 }, movil = false) {
+      const ctx = await nav.newContext({ viewport: tam, reducedMotion: 'no-preference', ...(movil && { isMobile: true, hasTouch: true }) }), fallos = [];
       await ctx.route(/^(https?|wss?):/, (r) => { fallos.push(`intenta cargar de internet ${r.request().url()}`); return r.abort(); });
       const p = await ctx.newPage();
       p.setDefaultTimeout(120000);

@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch: # para publicar la web a mano, por ejemplo recién activado GitHub Pages
 
 concurrency:
   group: construir-${{ github.ref }}
@@ -25,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run construir
         env:
-          VERSION: ${{ github.event_name == 'push' && github.run_number || format('de prueba del pull request {0}', github.event.number) }}
+          VERSION: ${{ github.event_name == 'pull_request' && format('de prueba del pull request {0}', github.event.number) || github.run_number }}
       - run: npm run probar
       # se descarga desde la página del resumen, sin comprimir, para abrirlo con doble clic
       - uses: actions/upload-artifact@v7
@@ -54,3 +55,25 @@ jobs:
           NUM: ${{ github.run_number }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+
+  # la misma página en la web, para abrirla desde el móvil. Solo si GitHub Pages está activado en el repositorio
+  web:
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: simulaciones-astrofisica.html
+      - run: mkdir web && mv simulaciones-astrofisica.html web/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: pages
+        uses: actions/deploy-pages@v5
