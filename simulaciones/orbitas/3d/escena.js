@@ -59,7 +59,7 @@ export function crearEscena(canvas) {
   const gl = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' }); gl.toneMapping = THREE.NeutralToneMapping;
   const esc = new THREE.Scene(); esc.background = new THREE.Color('#08070a');
   const cam = new THREE.PerspectiveCamera(32, 1, 0.002, 200), INI = [0, 2.35, 3.35]; cam.position.set(...INI);
-  const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.minDistance = 0.06; ctl.maxDistance = 14; ctl.rotateSpeed = 0.7; ctl.zoomSpeed = 0.8;
+  const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.minDistance = 0.03; ctl.maxDistance = 14; ctl.rotateSpeed = 0.7; ctl.zoomSpeed = 0.8;
   const U = { uEsc: { value: new THREE.Vector2(0.24, 0.4) }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uH: { value: 0.04 }, uAl: { value: 0 }, uPx: { value: 2 } };
 
   // --- orbitas: una sola cinta en la GPU, con uniformes distintos para cada orbita ---
@@ -111,18 +111,18 @@ export function crearEscena(canvas) {
 
   return {
     U, cam, ctl, gl, sitio, cuerpos,
-    tam(w, h, hu) { W = w; H = h; hueco = hu; const d = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(d); gl.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); U.uRes.value.set(w * d / 2, h * d / 2).divideScalar(d); U.uPx.value = 3 * d;
+    tam(w, h, hu) { W = w; H = h; hueco = hu; const d = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(d); gl.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); U.uRes.value.set(w * d / 2, h * d / 2).divideScalar(d); U.uPx.value = 2.2 * d;
       const [t, r, b, l] = hueco, aw = Math.max(w - l - r, 50), ah = Math.max(h - t - b, 50); cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan(14.2 * Math.PI / 180) * h / Math.min(ah * 1.2, aw * 0.95)) * 180 / Math.PI; cam.setViewOffset(w, h, (r - l) / 2, (b - t) / 2, w, h); },
-    escala(K, g, tp) { U.uEsc.value.set(K, g); tamP = tp; sol.scale.setScalar(0.036 * tp); corona.scale.setScalar(tp > 1 ? 0.42 : 0.5); },
+    escala(K, g, tp) { U.uEsc.value.set(K, g); tamP = tp; sol.scale.setScalar(0.014 * tp); corona.scale.setScalar(0.15 * tp); },
     empieza() { usadas = 0; nodo++; },
     orbita(o, E, col, al, gr, est = 0, raya = 0) { const m = otraOrbita().material.uniforms; m.uA.value.set(o[0], o[1], o[2], o[3]); m.uQ.value = o[4]; m.uM.value = E; m.uCol.value.set(col); m.uAl.value = al; m.uGr.value = gr; m.uEst.value = est; m.uRaya.value = raya; },
     planeta(clave, pos, rad, col, tipo, calor) { const c = cuerpo(clave); c.nodo = nodo; c.visible = true; c.position.set(pos[0], pos[1], pos[2]); c.scale.setScalar(rad * tamP); const u = c.material.uniforms; u.uC.value.set(col); u.uTipo.value = tipo; u.uCalor.value = calor; c.rotation.y = U.uT.value * (tipo > 1 ? 0.5 : 0.25);
       if (tipo === 3 && !c.children.length) { const a = new THREE.Mesh(anilloG, anilloM); a.rotation.x = Math.PI / 2; c.add(a); } if (c.children.length) c.children[0].visible = tipo === 3; },
     menores(n, pinta) { for (let i = 0; i < n && i < MAXP; i++) pinta(i, pp, pc); gp.setDrawRange(0, Math.min(n, MAXP)); gp.attributes.position.needsUpdate = gp.attributes.aC.needsUpdate = true; },
     termina() { for (let i = usadas; i < piscina.length; i++) piscina[i].visible = false; for (const [k, c] of cuerpos) if (c.nodo !== nodo) { if (k[0] === 'e') { esc.remove(c); c.material.dispose(); cuerpos.delete(k); } else c.visible = false; } },
-    gas(al, gig) { U.uAl.value = al * 0.5; gas.visible = al > 0.003; for (let i = 0; i < 5; i++) { const g = gig[i]; if (g) uP.value[i].set(...g); else uP.value[i].x = 0; } },
+    gas(al, gig) { U.uAl.value = al * 0.24; gas.visible = al > 0.003; for (let i = 0; i < 5; i++) { const g = gig[i]; if (g) uP.value[i].set(...g); else uP.value[i].x = 0; } },
     chispa(p, tam) { const s = chispas[sig++ % chispas.length]; s.position.set(p[0], p[1], p[2]); s.edad = 0; s.tam = tam; s.visible = true; },
-    seguir(clave) { sigue = clave; const c = clave && cuerpos.get(clave); if (c && c.visible) { const d = cam.position.clone().sub(ctl.target).setLength(Math.max(c.scale.x * 9, 0.08)); ctl.target.copy(c.position); an.copy(c.position); cam.position.copy(c.position).add(d); } else sigue = null; },
+    seguir(clave) { sigue = clave; const c = clave && cuerpos.get(clave); if (c && c.visible) { const d = cam.position.clone().sub(ctl.target).setLength(Math.max(c.scale.x * 9, 0.045)); ctl.target.copy(c.position); an.copy(c.position); cam.position.copy(c.position).add(d); } else sigue = null; },
     siguiendo: () => sigue,
     centra() { sigue = null; ctl.target.set(0, 0, 0); cam.position.set(...INI); },
     vista(x, y, z) { sigue = null; ctl.target.set(0, 0, 0); cam.position.set(x, y, z); },

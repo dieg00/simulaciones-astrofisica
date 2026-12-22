@@ -20,7 +20,7 @@ function cuando(T) { if (S !== HIS) return T < 1e6 ? `${ent(T > 5000 ? Math.roun
 // ---- escena ----
 const RT = { todo: 36, dentro: 2.6 };
 function ponEscala() { if (!E) return; const g = escala === 'real' ? 1 : 0.4, R = RT[vista]; E.escala(1 / Math.pow(R, g), g, vista === 'dentro' ? 1.35 : 1); }
-const radio = (k, e) => { const p = info(k); if (p) return (k === 'intrusa' ? 0.03 : 0.0088 * Math.pow(p.r, 0.42)) * (S === HIS && HIS.uDeT(HIS.T) < 0 ? 1 : Math.min(1, Math.pow(e[5] / (HOY[k] ? HOY[k][5] : e[5]), 0.2))); return 0.0088 * Math.pow(Math.max(e[5] / MT, 0.01), 0.3) * 0.8; };
+const radio = (k, e) => { const p = info(k); if (p) return (k === 'intrusa' ? 0.014 : 0.006 * Math.pow(p.r, 0.3)) * (S === HIS && HIS.uDeT(HIS.T) < 0 ? 1 : Math.min(1, Math.pow(e[5] / (HOY[k] ? HOY[k][5] : e[5]), 0.2))); return 0.0045 * Math.pow(Math.max(e[5] / MT, 0.01), 0.2); };
 const fases = new Map(), rotulos = new Map(); let calor = new Map(), pos = new Map(), uAnt = -1;
 const colEmb = (d) => d && info(d) ? info(d).c : '#8f8781';
 const sitioTmp = [0, 0, 0, 0];
@@ -30,13 +30,13 @@ function dibuja(t, dt) {
   const T = S.TdeU(u), G = S.grandes(T); E.empieza(); pos.clear(); for (const r of rotulos.values()) r.usado = false;
   // anillos de referencia
   const marcas = vista === 'dentro' ? [2, 1.5, 1, 0.5] : [30, 20, 10, 5, 1];
-  const uaY = []; for (const a of marcas) { E.orbita([a, 0, 0, 0, 0], 0, '#8d8688', 0.2, 0.7, 0, 0); if (ver.nom) { E.sitio([a, 0, 0, 0, 0], -2.15, sitioTmp); const q = E.proyecta(sitioTmp); if (uaY.some((o) => Math.hypot(o[0] - q[0], (o[1] - q[1]) * 2.4) < 40)) continue; uaY.push(q); const r = rot('ua' + a, es(a) + ' UA', 'ua'); r.style.transform = `translate(${q[0] - 14}px,${q[1] - 8}px)`; } }
-  if (ver.hoy) for (const k of ORDEN) if (vista === 'todo' || HOY[k][0] < 3) E.orbita(HOY[k], 0, '#ffffff', S === HIS && HIS.fin - T < 1e-3 ? 0 : 0.34, 0.7, 0, 11);
+  const uaY = [], uaPos = []; for (const a of marcas) { E.orbita([a, 0, 0, 0, 0], 0, '#8d8688', 0.2, 0.7, 0, 0); if (ver.nom) { E.sitio([a, 0, 0, 0, 0], -2.15, sitioTmp); const q = E.proyecta(sitioTmp); if (uaY.some((o) => Math.hypot(o[0] - q[0], (o[1] - q[1]) * 2.4) < 40)) continue; uaY.push(q); uaPos.push(['ua' + a, q[0] - 14, q[1] - 8]); const r = rot('ua' + a, es(a) + ' UA', 'ua'); r.style.transform = `translate(${q[0] - 14}px,${q[1] - 8}px)`; } }
+  if (ver.hoy) for (const k of ORDEN) if (vista === 'todo' || HOY[k][0] < 3) E.orbita(HOY[k], 0, '#ffffff', S === HIS && HIS.fin - T < 1e-3 ? 0 : 0.2, 0.5, 0, 11);
   // rastro: las orbitas de los instantes anteriores
-  if (ver.rastro) { const N = 12, D = 0.05; for (const k in PLANETAS) { for (let j = 1; j <= N; j++) { const v = u - D * j / N; if (v < 0) break; const e = S.planeta(k, S.TdeU(v)); if (e && e[0] < 200 && !(vista === 'dentro' && e[0] > 4)) E.orbita(e, 0, info(k).c, (E.siguiendo() ? 0.07 : 0.2) * (1 - j / (N + 1)), 0.8); } } }
+  if (ver.rastro) { const N = 6, D = 0.04; for (const k in PLANETAS) { for (let j = 1; j <= N; j++) { const v = u - D * j / N; if (v < 0) break; const e = S.planeta(k, S.TdeU(v)); if (e && e[0] < 200 && !(vista === 'dentro' && e[0] > 4)) E.orbita(e, 0, info(k).c, (E.siguiendo() ? 0.05 : 0.13) * (1 - j / (N + 1)), 0.5); } } }
   const nombres = [];
   for (const { k, e } of G) { const p = info(k), d = !p && G.find((q) => q.k === k).dest; if (e[0] > 400) continue; const M = fase(k, e[0], dt), s = E.sitio(e, M, [0, 0, 0, 0]); pos.set(k, s); if (vista === 'dentro' && e[0] > 4.2) continue;
-    const c = p ? p.c : colEmb(d), on = k === sel; E.orbita(e, s[3], c, p ? (on ? 1 : 0.85) : 0.4, p ? (on ? 2.4 : 1.6) : 0.8, 1);
+    const c = p ? p.c : colEmb(d), on = k === sel; E.orbita(e, s[3], c, p ? (on ? 1 : 0.75) : 0.3, p ? (on ? 1.7 : 1) : 0.5, 1);
     let q = calor.get(k) || 0; const joven = S === HIS && (!p || p.r < 2) ? Math.max(0, 0.55 * (1 - (T - 5) / 60)) : 0; E.planeta(k, s, radio(k, e), c, p ? p.tipo : 0, Math.max(q, joven)); if (q > 0) calor.set(k, Math.max(0, q - dt * 0.35));
     if (p && ver.nom) nombres.push([k, p.n, s, radio(k, e)]); }
   // cuerpos menores
@@ -45,10 +45,12 @@ function dibuja(t, dt) {
   // gas
   const g = S.gas(T); if (g > 0) { const L = ['jupiter', 'saturno', 'quinto', 'urano', 'neptuno'].map((k) => { const e = S.planeta(k, T), s = pos.get(k); if (!e || !s) return null; const m = e[5] / MT; return [e[0], 0.05 + 0.11 * Math.pow(m / 318, 0.4), Math.atan2(-s[2], s[0]), Math.min(0.94, Math.pow(m / 60, 0.8))]; }); E.gas(g, L); } else E.gas(0, []);
   // choques recien cruzados
-  if (uAnt >= 0 && u > uAnt && u - uAnt < 0.03) { const T0 = S.TdeU(uAnt); for (const v of S.eventos) if (v.T > T0 && v.T <= T && v.tipo === 1) { const s = pos.get(v.k); if (s) { E.chispa(s, v.grande ? 0.34 : 0.16); calor.set(v.k, v.grande ? 1 : 0.7); } } } uAnt = u;
+  if (uAnt >= 0 && u > uAnt && u - uAnt < 0.03) { const T0 = S.TdeU(uAnt); for (const v of S.eventos) if (v.T > T0 && v.T <= T && v.tipo === 1) { const s = pos.get(v.k); if (s) { E.chispa(s, v.grande ? 0.16 : 0.07); calor.set(v.k, v.grande ? 1 : 0.7); } } } uAnt = u;
   E.termina(); E.cuadro(t, dt);
   // nombres, separados si se pisan
   const puestos = []; for (const [k, nom, s, r] of nombres.sort((a, b) => (b[0] === sel) - (a[0] === sel))) { const q = E.proyecta(s); if (q[2] > 1) continue; const px = Math.max(6, r * (vista === 'dentro' ? 1.35 : 1) * H / (E.cam.position.distanceTo(E.ctl.target) * 2 * Math.tan(E.cam.fov * Math.PI / 360))); let x = q[0] + px * 0.8 + 4, y = q[1] - px * 0.6 - 14, w = nom.length * 7.6; for (let i = 0; i < 8 && puestos.some((o) => Math.abs(o[1] - y) < 15 && x < o[0] + o[2] && x + w > o[0]); i++) y += 15; puestos.push([x, y, w]); const d = rot(k, nom, k === sel ? 'sel' : ''); d.style.transform = `translate(${x}px,${y}px)`; }
+  // una distancia de referencia que pise un nombre se oculta
+  for (const [k, x, y] of uaPos) if (puestos.some((o) => Math.abs(o[1] - y) < 14 && x < o[0] + o[2] && x + 34 > o[0])) rotulos.get(k).usado = false;
   for (const r of rotulos.values()) r.hidden = !r.usado;
 }
 
