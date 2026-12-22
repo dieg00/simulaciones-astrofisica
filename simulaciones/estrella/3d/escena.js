@@ -6,6 +6,10 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
+// En pantallas tactiles se dibujan menos pixeles, y aun menos si el aparato no llega a unos 30 cuadros por segundo
+const TACTIL = matchMedia('(pointer:coarse)').matches;
+export const nitidez = { max: TACTIL ? 1.5 : 2, n: 0, s: 0,
+  mide(dt, aplica) { if (!TACTIL || dt <= 0 || dt >= 0.1 && !this.n) return; this.s += dt; if (++this.n < 45) return; const m = this.s / this.n; this.n = this.s = 0; if (m > 0.036 && this.max > 0.8) { this.max = Math.max(0.75, this.max * 0.8); aplica(); } } };
 export const NP = 1024; // resolucion radial de las texturas
 
 const RUIDO = /* glsl */`
@@ -78,8 +82,7 @@ export function crearEscena(canvas) {
   const cam = new THREE.PerspectiveCamera(32, 1, 0.004, 200); cam.position.set(2.75, 1.95, 3.35);
   const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 0.02; ctl.maxDistance = 14; ctl.rotateSpeed = 0.7;
   const dat = (lin) => { const t = new THREE.DataTexture(new Float32Array(NP * 4), NP, 1, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = lin ? THREE.LinearFilter : THREE.NearestFilter; return t; };
-  gl.getContext().getExtension('OES_texture_float_linear');
-  const A = dat(true), B = dat(true);
+  const suave = !!gl.getContext().getExtension('OES_texture_float_linear'), A = dat(suave), B = dat(suave); // los iPhone no interpolan texturas de 32 bits: sin esto saldrian negras
   const U = { uT: { value: 0 }, uCorte: { value: 1 }, uCal: { value: new THREE.Color(1, 1, 1) }, uFri: { value: new THREE.Color(1, 1, 1) }, uCel: { value: 20 }, uCon: { value: 1 },
     uA: { value: A }, uB: { value: B }, uCen: { value: 0 }, uSel: { value: 0.1 }, uBri: { value: 1.7 }, uC: { value: new THREE.Color() }, uE: { value: 0 }, uCv: { value: 0 }, uH: { value: 0.8 } };
   const mat = (f, x) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: f, uniforms: U, ...x });
@@ -117,7 +120,7 @@ export function crearEscena(canvas) {
   const v3 = new THREE.Vector3(), ray = new THREE.Raycaster();
   return {
     U, A, B, cam, ctl, gl,
-    tam(w, h, hu) { W = w; Hh = h; hueco = hu; const d = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(d); gl.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); encuadra(); },
+    tam(w, h, hu) { W = w; Hh = h; hueco = hu; const d = Math.min(devicePixelRatio || 1, nitidez.max); gl.setPixelRatio(d); gl.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); encuadra(); },
     corte(c) { U.uCorte.value = c; cz.visible = c > 0; cx.visible = cy.visible = c === 1; nuc.visible = c > 0 && U.uCen.value > 0; },
     nucleo(r, c, e, cv) { U.uCen.value = r; nuc.scale.setScalar(Math.max(r, 1e-3)); nuc.visible = r > 0 && U.uCorte.value > 0; U.uC.value.setRGB(...c); U.uE.value = e; U.uCv.value = cv; },
     superficie(T, cel, con) { U.uCal.value.setRGB(...cuerpoNegro(T * 1.06)); U.uFri.value.setRGB(...cuerpoNegro(T * (1 - 0.14 * con - 0.04))).multiplyScalar(1 - (cel > 14 ? 0.36 : 0.62) * con); U.uCel.value = cel; U.uCon.value = con; },
@@ -144,6 +147,6 @@ export function crearEscena(canvas) {
       U.uT.value = t; if (giro) { const a = Math.sin(t * 0.16) * 0.28 + 0.69, r = cam.position.length(), y = cam.position.y, h = Math.sqrt(Math.max(r * r - y * y, 0.01)); movida += (a - movida) * 0.02; if (!this._g) { movida = Math.atan2(cam.position.x, cam.position.z); this._g = 1; } cam.position.set(h * Math.sin(movida), y, h * Math.cos(movida)); } else this._g = 0;
       ctl.update();
       if (lin.visible) { for (let i = 0; i < NN; i++) { nu.r[i] += dt * 0.55; if (nu.r[i] > 2.5) nace(i); const r = nu.r[i], d = nu.d[i], f = Math.max(0, 1 - r / 2.5) * 0.5; for (let k = 0; k < 3; k++) { gp[6 * i + k] = d[k] * r; gp[6 * i + 3 + k] = d[k] * (r + 0.13); } gc.set([0, 0, 0, 0.9 * f, 1.5 * f, 2 * f], 6 * i); } gn.attributes.position.needsUpdate = gn.attributes.color.needsUpdate = true; }
-      comp.render(); },
+      comp.render(); nitidez.mide(dt, () => this.tam(W, Hh, hueco)); },
   };
 }

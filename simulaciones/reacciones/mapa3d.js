@@ -24,7 +24,7 @@ export class Mapa {
     const s = this.nucs.findIndex(n => n.n === this.sel); this.mar.position.copy(this.po[s]); this.mar.scale.y = this.al[s] + .06;
     const cajas = this.nucs.map((n, i) => new THREE.Box3(V3(-.46, 0, -.46), V3(.46, this.al[i] - .02, .46)).translate(this.po[i])), ra = new THREE.Ray(), ho = V3();
     const tapada = (P, i) => { ra.origin.copy(v.cam.position); ra.direction.subVectors(P, ra.origin); const L = ra.direction.length(); ra.direction.divideScalar(L); return cajas.some((b, j) => j !== i && ra.intersectBox(b, ho) && ho.distanceTo(ra.origin) < L - .05); };
-    this.nucs.forEach((n, i) => { if (n.n !== this.sel && tapada(this.po[i].clone().setY(this.al[i] + .12), i)) return; v.et(n.n, this.nom(n.n), this.po[i].clone().add(V3(0, this.al[i] + .12, 0)), n.n === this.sel || this.X[i] > 1e-4 ? '#ffffff' : '#c9c0be', n.n === this.sel ? 'gr' : ''); });
+    this.nucs.forEach((n, i) => { if (v.w < 500 && n.n !== this.sel && !(this.X[i] > 1e-4)) return; if (n.n !== this.sel && tapada(this.po[i].clone().setY(this.al[i] + .12), i)) return; v.et(n.n, this.nom(n.n), this.po[i].clone().add(V3(0, this.al[i] + .12, 0)), n.n === this.sel || this.X[i] > 1e-4 ? '#ffffff' : '#c9c0be', n.n === this.sel ? 'gr' : ''); });
     v.et('N', 'más neutrones ↗', V3(1, 0, 8), '#b9b0ae', 'pe'); v.et('Z', '↖ más protones', V3(-7.6, 0, -4), '#b9b0ae', 'pe'); v.pinta();
   }
 }

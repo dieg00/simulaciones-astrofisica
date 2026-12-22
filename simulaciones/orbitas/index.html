@@ -38,11 +38,36 @@ figure{margin:0 0 26px;position:relative}figcaption{margin-bottom:6px}figcaption
 @media(max-width:899px){#cab{flex-wrap:wrap;padding-inline:12px}#cab nav button{padding:0 10px;font-size:14px;min-height:38px}#cap{font-size:14px}#panel{display:none}#abajo{padding-inline:12px}#barra .gr span{display:none}.gr button{padding:0 9px}#tiempo{height:130px}#tl>.pa{width:86px}#pie{display:none}#play{font-size:14px}.mandos{grid-template-columns:minmax(0,1fr)}}
 @media(max-height:760px){#tiempo{height:130px}}
 @media(prefers-reduced-motion:reduce){#cajon{transition:none}}
+.movil{display:none!important}
+/* Movil: la escena ocupa la pantalla y lo demas se abre desde las pestanas de abajo */
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){
+.movil{display:revert!important}button,canvas{touch-action:manipulation}select{font-size:16px!important}
+#cab{display:block;padding:8px 14px 0}#cab h1{display:none}
+#abajo{display:flex;flex-direction:column;gap:8px;padding:8px 10px 0;background:linear-gradient(transparent,rgba(8,7,10,.94) 16px)}
+#panel,#barra,#pie{display:none}#abajo.datos #panel{display:block}#abajo.vista #barra{display:grid}
+#panel{position:static;order:0;width:auto;max-height:38vh;max-height:38dvh;padding:8px 12px;background:var(--bg);overscroll-behavior:contain}
+#barra{order:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:10px;max-height:42vh;max-height:42dvh;overflow:auto;background:var(--bg);border:1px solid var(--lin);border-radius:12px}
+#barra .gr{grid-column:1/-1}#barra .gr span{display:block;flex:none;width:86px;margin:0;font-size:13px}#barra .gr button{flex:1 1 auto;min-height:40px;padding:0 6px;font-size:13px;line-height:1.15}
+#tl{order:3}#tl #play{flex:none;width:52px;min-width:0;min-height:0;padding:0;font-size:0}#play::before{content:'\25B6\FE0E';font-size:20px}#play[aria-pressed=true]::before{content:'\275A\275A';font-size:16px;letter-spacing:1px}
+#abajo nav{order:4;display:flex;flex-wrap:nowrap;gap:0;margin:0 -10px;border-top:1px solid var(--lin);background:#08070a}
+#abajo nav button{flex:1 1 auto;min-height:46px;padding:0 2px;font-size:13px;background:none;border:0;border-radius:0;color:var(--ink2)}#abajo nav button[aria-pressed=true]{color:var(--luz);box-shadow:inset 0 2px var(--luz)}
+#cajon{width:100vw;border:0;padding-inline:16px;overscroll-behavior:contain}
+}
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-height:500px) and (orientation:landscape){
+#cab{right:50%}#abajo{left:50%;top:0;background:#08070a;justify-content:flex-end;padding-left:12px;border-left:1px solid var(--lin)}#panel,#barra{flex:0 1 auto;min-height:0;max-height:none}#tl,#abajo nav{flex:none}#abajo nav{margin-left:-12px}
+}
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){
+#cab>div{height:122px;overflow:hidden}#cuando{margin:0;font-size:16px;text-wrap:balance}#cap{font-size:14px;line-height:1.35;min-height:0}
+#tl{gap:6px}#tl>.pa{width:88px}#tl #play{width:auto;min-height:44px}#tl .pa button{min-height:44px}#tl .pa select{min-height:40px;padding:0 4px}#volver{font-size:12px;line-height:1.1}#tiempo{height:124px;touch-action:none}
+#g-ver{flex-wrap:wrap;gap:6px}#barra #g-ver button{flex-basis:40%;margin:0;border-radius:8px}#barra #g-ver span{width:100%;margin-bottom:4px}#tab .op{display:table-cell}#tab td{height:34px}#ficha button{min-height:40px}#abajo.vista #tl{display:none}
+.mandos{grid-template-columns:minmax(0,1fr)}#l-res{overflow-x:auto}.val td,.val th{font-size:14px;padding-left:8px}
+}
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-height:500px) and (orientation:landscape){#tiempo{height:170px}#cab>div{height:116px}#cuando{font-size:15px}#cap{font-size:13px}#abajo.vista #tl,#abajo.datos #tl{display:none}}
 </style></head><body>
 <canvas id="lienzo" role="img" aria-label="Sistema solar en tres dimensiones. Arrastra para girarlo y usa la rueda para acercarte."></canvas><div id="rot"></div>
 <p id="sin" hidden>Este navegador no tiene WebGL 2 activo, así que la escena 3D no se puede dibujar. La línea de tiempo y las gráficas sí funcionan.</p>
 <div id="cab"><div><h1>Las órbitas del sistema solar</h1><p id="cuando">Cargando…</p><p id="cap"></p></div>
-<nav class="fila"><button id="p-lab" aria-pressed="false">Laboratorio</button><button id="p-graf" aria-pressed="false">Gráficas</button><button id="p-real" aria-pressed="false">¿Es real?</button></nav></div>
+<nav class="fila"><button id="p-vista" class="movil" aria-pressed="false">Vista</button><button id="p-datos" class="movil" aria-pressed="false">Planetas</button><button id="p-lab" aria-pressed="false">Laboratorio</button><button id="p-graf" aria-pressed="false">Gráficas</button><button id="p-real" aria-pressed="false">¿Es real?</button></nav></div>
 <aside id="panel"><table id="tab"><thead><tr><th>Planeta</th><th>UA</th><th>Excentr.</th><th class="op">Inclin.</th></tr></thead><tbody></tbody></table><div id="ficha"></div></aside>
 <div id="abajo"><div id="barra">
 <div class="gr" id="g-vista"><span>Vista</span><button data-v="todo">Todo</button><button data-v="dentro">Planetas rocosos</button></div>
@@ -52,7 +77,7 @@ figure{margin:0 0 26px;position:relative}figcaption{margin-bottom:6px}figcaption
 <div id="tl"><div class="pa"><button id="play" class="luz" aria-pressed="false">Reproducir</button><select id="vel" aria-label="Velocidad"><option value="0.35">Lento</option><option value="1" selected>Normal</option><option value="3">Rápido</option></select><button id="volver" hidden>Volver a la historia</button></div><canvas id="tiempo" tabindex="0" role="slider" aria-label="Instante de la historia" aria-valuemin="0" aria-valuemax="1000"></canvas></div>
 <div id="pie"><span>Altura: distancia al Sol en UA, en escala logarítmica. La franja va del perihelio al afelio. El tiempo no es uniforme: cada etapa tiene su propia escala.</span></div></div>
 <div id="cajon" inert><div id="tapa"><button id="cierra">Cerrar</button></div>
-<div id="t-lab" hidden><h2>Laboratorio</h2><p class="g">Aquí el cálculo se hace en tu ordenador, con el mismo integrador de N cuerpos que la historia. La escena va mostrando el resultado mientras avanza.</p>
+<div id="t-lab" hidden><h2>Laboratorio</h2><p class="g">Aquí el cálculo se hace en tu propio aparato, con el mismo integrador de N cuerpos que la historia. La escena va mostrando el resultado mientras avanza.<span class="movil"> En un móvil irá más despacio, y se detiene si se bloquea la pantalla.</span></p>
  <h2>Otra juventud para los gigantes</h2><p>Los gigantes arrancan en una cadena de resonancias rodeados de un disco de cuerpos helados. El resultado es caótico: con otra semilla sale otro sistema solar. La inestabilidad suele tardar unos minutos en llegar, y algunas veces no llega.</p>
  <div class="mandos"><label for="l-gig">Gigantes al principio<select id="l-gig"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select></label><label for="l-anos">Duración<select id="l-anos"><option value="10e6">10 millones de años</option><option value="30e6" selected>30 millones de años</option><option value="100e6">100 millones de años</option></select></label>
  <label for="l-disco">Masa del disco helado <output id="l-discoO"></output><input type="range" id="l-disco" min="5" max="60" step="1" value="25"></label><label for="l-sem">Semilla <output id="l-semO"></output><input type="range" id="l-sem" min="1" max="200" value="7"></label></div>
