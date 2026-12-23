@@ -44,6 +44,14 @@ for (const id of pedidas.length ? pedidas : todas) {
     console.log(`  ${id}: ${mb(b64.length)}`);
   } catch (e) { errores.push(`  ${id}: ${e.message}`); }
 }
+if (!pedidas.length) {
+  const leeme = readFileSync(join(RAIZ, 'README.md'), 'utf8');
+  for (const id of todas) if (!leeme.includes(`simulaciones/${id}/`)) {
+    // en GitHub es un error; en tu ordenador, un recordatorio para no estorbar a medias
+    const m = `  ${id}: falta en la tabla del README.md`;
+    if (process.env.CI) errores.push(m); else console.warn(`Aviso:${m}`);
+  }
+}
 if (errores.length) { console.error(`\nNo se ha podido construir:\n${errores.join('\n')}`); process.exit(1); }
 if (pedidas.length) { console.log('Listo en dist/sueltas/'); process.exit(0); }
 
