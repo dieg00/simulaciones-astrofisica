@@ -13,10 +13,14 @@ Vale para Mac, Windows y Linux, con una versión reciente de Chrome, Safari, Fir
 | [Vida de una estrella](simulaciones/estrella/LEEME.md) | La estructura por capas de una estrella, del nacimiento a su final |
 | [Reacciones nucleares](simulaciones/reacciones/LEEME.md) | Choques entre núcleos y las cadenas que van del hidrógeno al hierro |
 | [Las órbitas del sistema solar](simulaciones/orbitas/LEEME.md) | La historia de las órbitas, desde el disco de gas hasta hoy |
+| [Fuerzas de marea](simulaciones/mareas/LEEME.md) | Las mareas de la Tierra, la Luna que se aleja, el límite de Roche y una estrella rota por un agujero negro |
 
-## Añadir una simulación o probar la del otro
+## Añadir una simulación o cambiar algo
 
-Está explicado en [CONTRIBUIR.md](CONTRIBUIR.md). En resumen: cada simulación es una carpeta dentro de `simulaciones/`, la propones con un pull request y GitHub genera el HTML para que el otro lo pruebe.
+- [CONTRIBUIR.md](CONTRIBUIR.md): cómo se hace una simulación y cómo se prueba la del otro.
+- [AGENTS.md](AGENTS.md): cómo trabajamos, para personas y para cualquier IA.
+
+En resumen: cada simulación es una carpeta dentro de `simulaciones/`. Los cambios entran por pull request, GitHub comprueba que todo funciona y quien lo abre lo fusiona, sin esperar la aprobación del otro. Cada fusión publica una versión nueva.
 
 ## Qué hay en cada sitio
 

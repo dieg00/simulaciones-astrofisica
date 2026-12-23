@@ -1,14 +1,21 @@
 # Cómo añadir y probar simulaciones
 
+Aquí se explica cómo se hace una simulación. Las reglas para trabajar los dos a la vez (ramas, pull requests, qué puede tocar cada uno) están en [AGENTS.md](AGENTS.md) y valen para personas y para IA.
+
+## Trabajar con tu IA
+
+- **Codex y Claude Code** leen `AGENTS.md` solos al abrir el repositorio.
+- **En un chat normal**, o con otra herramienta, empieza por: «Lee `AGENTS.md` y `CONTRIBUIR.md` del repositorio y síguelos».
+- Si tu IA no puede abrir pull requests, súbelo tú a una rama y ábrelo desde GitHub. La comprobación es la misma.
+
 ## Añadir una
 
-1. Crea una rama.
+1. Crea una rama desde `main` al día, como `simulacion/agujero-negro`.
 2. Copia `simulaciones/_plantilla` a `simulaciones/<nombre>`, con el nombre en minúsculas y sin tildes, como `agujero-negro`.
 3. Rellena `ficha.json`, que es lo que sale en el menú.
 4. Escribe la simulación a partir de `index.html`.
-5. Sube la rama y abre un pull request.
-
-No hay que registrarla en ningún otro sitio: el menú la encuentra solo.
+5. Añádela a la tabla del `README.md`. El menú la encuentra solo.
+6. Abre un pull request y, cuando la comprobación `construir` esté en verde, fusiónalo tú. No hace falta que el otro lo apruebe.
 
 ### La ficha
 
@@ -18,7 +25,7 @@ No hay que registrarla en ningún otro sitio: el menú la encuentra solo.
 | `descripcion` | Una frase: qué se ve y qué se puede tocar |
 | `tema` | Agrupa el menú. Reutiliza uno que ya exista si encaja: Estrellas, Planetas |
 | `autores` | Lista de nombres |
-| `estado` | `en pruebas` al principio y `lista` cuando el otro la haya probado |
+| `estado` | `en pruebas` al principio y `lista` cuando una persona la haya probado y la dé por buena, mejor si no es quien la hizo |
 
 La foto del menú es `miniatura.jpg`, en la misma carpeta. Sirve cualquier captura apaisada. Si falta, sale un hueco gris.
 
@@ -72,13 +79,13 @@ Qué comprobar:
 
 ## Probar la del otro
 
-1. Abre su pull request y entra en la pestaña **Checks**.
-2. En la página del resumen, abajo, en **Artifacts**, descarga `simulaciones-astrofisica.html`.
-3. Ábrelo con doble clic. Lleva la simulación nueva y todas las demás.
-4. Míralo también en el móvil. En un iPhone no basta con descargar el archivo, porque la vista previa no ejecuta el programa: mira las capturas `movil` del apartado **Artifacts** y pruébalo en la web al fusionar.
-5. Comenta en el pull request lo que veas. Si está bien, cambia `estado` a `lista` y fusiónalo.
+Al fusionar, GitHub publica una versión nueva en unos minutos. Para probarla:
 
-Al fusionar, GitHub publica una versión nueva. El enlace de descarga del README y la página web pasan a apuntar a ella.
+1. Ábrela en la [web](https://dieg00.github.io/simulaciones-astrofisica/), en el ordenador y en el móvil, o descarga el archivo con el enlace del [README](README.md).
+2. Si ves un fallo, abre un [issue](../../issues/new) que diga qué hiciste, qué esperabas y qué pasó. Una captura ayuda.
+3. Si está bien, dilo y cambia su `estado` a `lista` con un pull request.
+
+Si quieres enseñar algo **antes** de fusionarlo, el pull request ya lleva el programa construido: pestaña **Checks**, y abajo, en **Artifacts**, `simulaciones-astrofisica.html`. Un iPhone no ejecuta ese archivo; para el móvil están las capturas, en el mismo sitio.
 
 ## Construir en tu ordenador
 
