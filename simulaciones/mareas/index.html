@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Fuerzas de marea en 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../comun/tipografia.css">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<canvas id="lienzo" role="img" aria-label="Escena en tres dimensiones. Arrastra para girarla y usa la rueda para acercarte."></canvas><div id="rot"></div>
+<p id="sin" hidden>Este navegador no tiene WebGL 2 activo, así que la escena 3D no se puede dibujar. Las gráficas sí funcionan.</p>
+<div id="cab"><div><h1>Fuerzas de marea</h1><p id="cuando">Cargando…</p><p id="cap"></p></div>
+<nav id="modos" class="fila" aria-label="Experimento"></nav></div>
+<aside id="panel"></aside>
+<div id="abajo"><div id="barra"></div>
+<div id="tl"><div class="pa"><button id="play" class="luz" aria-pressed="false">Reproducir</button><select id="vel" aria-label="Velocidad"></select><button id="repite">Repetir</button></div><canvas id="tiempo" tabindex="0" role="img"></canvas></div>
+<nav id="pest" class="movil"><button id="p-escena" aria-pressed="true">Escena</button><button id="p-datos" aria-pressed="false">Mandos</button><button id="p-vista" aria-pressed="false">Vista</button><button id="p-real2" aria-pressed="false">¿Es real?</button></nav></div>
+<div id="cajon" inert><div id="tapa"><button id="cierra">Cerrar</button></div><!-- incluye: datos/real.html --></div>
+<script type="text/plain" id="d-costas" src="datos/costas.bin"></script>
+<script type="text/plain" id="d-ini" src="datos/iniciales.bin"></script>
+<script type="text/plain" id="d-wasm" src="motor/motor.wasm"></script>
+<script type="text/plain" id="c-part" src="motor/particulas.js"></script>
+<script type="text/plain" id="c-ini" src="motor/iniciales.js"></script>
+<script type="text/plain" id="c-trab" src="motor/trabajador.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
