@@ -1,0 +1,90 @@
+/* Caos: copias casi iguales que se separan, y el mapa de quien sale despedido segun donde se suelte la tercera estrella */
+import { THREE, Estela, esTactil, linea } from '../3d/base.js';
+import { Pelicula, Serie } from '../3d/pelicula.js';
+import { Trayectoria } from '../motor/motor.js';
+import { caso } from '../fisica/casos.js';
+import { MAPA } from '../fisica/mapa.js';
+import { UA } from '../fisica/unidades.js';
+import { grupo, datos, nodo, marco, traza, lista } from '../ui.js';
+import { COL, NOM, tiempo, distancia, veloz, radioE, es, ejeT, graficaDist, alCentro } from './comun.js';
+const NC = esTactil ? 16 : 30, PCOP = esTactil ? 220 : 420, RGB = COL.map((c) => { const q = parseInt(c.slice(1), 16); return [q >> 16, q >> 8 & 255, q & 255]; });
+/* Color de un punto del mapa: tono, la estrella que se va; mas claro, cuanto antes */
+const tinte = (q, b, D, o) => { if (!q) { D[o] = 26; D[o + 1] = 23; D[o + 2] = 28; } else { const c = RGB[q - 1], k = 0.16 + 0.84 * b, z = Math.max(0, b - 0.8) * 1.6; for (let i = 0; i < 3; i++) D[o + i] = Math.min(255, c[i] * k + 255 * z * 0.5); } D[o + 3] = 255; };
+const cambiada = (q) => (q === 1 ? 2 : q === 2 ? 1 : q);
+
+export function modoCaos(B, motor, { wasm, mapa, codigo }) {
+  const g = new THREE.Group(), peli = new Pelicula(B, 3); g.add(peli.g); let sub = 'copias';
+  // ---------------- copias ----------------
+  const nube = new THREE.Group(), estelas = COL.map((c) => new Estela(c, PCOP, NC)), gp = new THREE.BufferGeometry(), pp = new Float32Array(9 * NC), pc = new Float32Array(9 * NC); g.add(nube); for (const e of estelas) { e.u.uOp.value = 0.45; e.o.material.blending = THREE.NormalBlending; nube.add(e.o); }
+  for (let i = 0; i < 3; i++) { const c = new THREE.Color(COL[i]).lerp(new THREE.Color('#ffffff'), 0.25); for (let k = 0; k < NC; k++) pc.set([c.r, c.g, c.b], 3 * (i * NC + k)); } gp.setAttribute('position', new THREE.BufferAttribute(pp, 3)); gp.setAttribute('color', new THREE.BufferAttribute(pc, 3)); const puntos = new THREE.Points(gp, new THREE.PointsMaterial({ size: esTactil ? 4 : 5, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false })); puntos.frustumCulled = false; g.add(puntos);
+  { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(16, 16, 15, 0, 7); x.fill(); puntos.material.map = new THREE.CanvasTexture(c); }
+  let q = caso('pitagoras'), T0 = null, Ts = [], dif = 1, Tg = 40, tAnt = 0, sep = [], medio = null, tmax = 80; const DT = 0.05;
+  function copias() {
+    q = caso(selC.sel.value); const C = q.cuerpos(); T0 = new Trayectoria(motor, C); tmax = { pitagoras: 80, triangulo: 60, ocho: 120 }[q.id]; Ts = Array.from({ length: NC }, (_, k) => { const D = C.map((c) => ({ ...c, x: [...c.x] })), a = 2 * Math.PI * k / NC, d = dif / 1000 / UA; D[0].x[0] += d * Math.cos(a); D[0].x[1] += d * Math.sin(a); return new Trayectoria(motor, D); });
+    peli.pon(T0, { astros: COL.map((c, i) => ({ color: c, radio: radioE(C[i].m) * 0.8 })), r0: q.r0 * (q.id === 'pitagoras' ? 1 : 1.5), ritmo: q.ritmo, cola: 0.0001, tmax, zmin: 0.45 }); for (const a of peli.astros) a.visible = false; for (const e of estelas) { e.vacia(); e.u.uVent.value = 3; } sep = []; Tg = tmax; tAnt = 0; medio = null;
+  }
+  /* Cuanto se ha separado cada copia del original: la estrella que mas */
+  function separa(t) { const S = T0.en(t), a = Array.from(S).slice(0, 18); return Ts.map((T) => { const P = T.en(t); let m = 0; for (let i = 0; i < 3; i++) m = Math.max(m, Math.hypot(P[6 * i] - a[6 * i], P[6 * i + 1] - a[6 * i + 1], P[6 * i + 2] - a[6 * i + 2])); return m; }); }
+  const infoC = datos(), selC = lista('Trío', [['pitagoras', 'Pitagórico'], ['triangulo', 'Triángulo de Lagrange'], ['ocho', 'El ocho, que es estable']], 'pitagoras', () => copias()), finales = nodo('div', { className: 'finales' });
+  const pCop = nodo('div', {}, selC, grupo('Diferencia entre copias', [[1, '1 metro'], [1000, '1 km'], [1e6, '1000 km']], 1, (v) => { dif = v; copias(); }, 'ancho'), infoC, nodo('h3', {}, 'Cómo acaba cada copia'), finales, nodo('p', { className: 'g nota' }, `Son ${NC} tríos iguales. Solo cambia dónde empieza la estrella 1.`));
+  function cuentaFinales() { const n = [0, 0, 0, 0]; for (const T of Ts) n[T.fuga && T.fuga.t <= peli.t ? T.fuga.q + 1 : 0]++; finales.replaceChildren(...[1, 2, 3, 0].filter((i) => n[i]).map((i) => { const b = nodo('i'); b.style.cssText = `width:${n[i] / NC * 100}%;background:${i ? COL[i - 1] : '#4a444b'}`; return nodo('div', {}, nodo('span', {}, i ? `Se va la ${i}` : 'Siguen las tres'), nodo('b', {}, String(n[i])), nodo('em', {}, b)); })); return n; }
+
+  // ---------------- mapa ----------------
+  const W = MAPA.ancho, H = MAPA.alto, D = new Uint8Array(4 * W * H * 4), tex = new THREE.DataTexture(D, 2 * W, 2 * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = mapa[j * W + i], e = v >> 6, b = (v & 63) / 63; for (const sx of [0, 1]) for (const sy of [0, 1]) tinte(sx ? e : cambiada(e), b, D, 4 * ((sy ? H + j : H - 1 - j) * 2 * W + (sx ? W + i : W - 1 - i))); } tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 4; tex.needsUpdate = true;
+  const R0 = 1.3, ES = 3 / R0, plano = new THREE.Mesh(new THREE.PlaneGeometry(2 * W * MAPA.paso * ES, 2 * H * MAPA.paso * ES).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })); plano.position.y = -0.01; plano.renderOrder = -5; peli.lienzo.add(plano); const marcoL = linea(5, '#ffffff', 0.9); peli.lienzo.add(marcoL);
+  /* p: donde esta la tercera; sx, sy: en que cuarto del plano. La cuenta se hace siempre en el primero y se refleja */
+  let p = null, sx = 1, sy = 1, res = null, suelto = false, coge = false, op = 1, TgM = 8, lup = null;
+  const ladoL = () => (sx < 0 ? [COL[1], COL[0], COL[2]] : COL);
+  function coloca(x, y, exacto) {
+    sx = x < 0 ? -1 : 1; sy = y < 0 ? -1 : 1; let a, b; if (exacto) { a = sx * x; b = sy * y; } else { const i = Math.min(W - 1, Math.floor(Math.abs(x) / MAPA.paso)), j = Math.min(H - 1, Math.floor(Math.abs(y) / MAPA.paso)); a = MAPA.paso / 2 + i * MAPA.paso; b = (j + 0.5) * MAPA.paso; }
+    p = [a, b]; const T = new Trayectoria(motor, [[-0.5, 0], [0.5, 0], p].map((x) => ({ m: 1, x: [x[0], x[1], 0], v: [0, 0, 0] }))); T.calcula(0.01); T.tMapa = MAPA.tmax; res = null; suelto = false; TgM = 8;
+    peli.pon(T, { astros: ladoL().map((c) => ({ color: c, radio: 0.05 })), r0: R0, ritmo: 0.75, cola: 3, tmax: MAPA.tmax, zmin: 0.4, marco: (S, t, Q, n) => { for (let i = 0; i < n; i++) { Q[3 * i] *= sx; Q[3 * i + 1] *= sy; } } });
+  }
+  function resuelve() { const e = motor.w.final_(p[0], p[1], MAPA.tmax); res = { q: sx < 0 ? cambiada(e) : e, t: motor.S[0] }; motor.due = null; }
+  const infoM = datos(), cl = nodo('canvas', { width: 160, height: 120, id: 'lupa', hidden: true, ariaLabel: 'Ampliación del mapa' }), pie = nodo('p', { className: 'g nota' }, 'Elige un aumento y se calcula aquí mismo, punto a punto.');
+  const niv = grupo('Lupa', [[11, '×40'], [14, '×300'], [17, '×2600'], [20, '×21 000']], 0, (v) => lupa(v), 'ancho'), pMap = nodo('div', {}, infoM, nodo('div', { className: 'fila par' }, nodo('button', { type: 'button', className: 'luz', on: { click: () => suelta() } }, 'Soltar las estrellas')), niv, cl, pie, nodo('ul', { className: 'clave' }, ...COL.map((c, i) => { const s = nodo('i'); s.style.background = c; return nodo('li', {}, s, `Se va la ${i + 1}`); }), nodo('li', {}, nodo('i'), 'Ninguna aún')));
+  function suelta() { if (peli.acabado || peli.t > 0) { peli.va(0); peli.rehaz(); } suelto = true; M.pide?.(true); }
+  // la lupa se calcula en hilos aparte, primero a cuadros gordos y luego mas finos. Los pasos son potencias de 2 para que cada punto sea exacto
+  let hilos = null; const cx = cl.getContext('2d'), LW = 160, LH = 120;
+  function lupa(k) {
+    const d = 2 ** -k, x0 = (Math.round(sx * p[0] / d) - LW / 2) * d, y0 = (Math.round(sy * p[1] / d) - LH / 2) * d; lup = { d, x0, y0, sx, sy, id: (lup?.id || 0) + 1, hechas: 0, cola: [], total: 0, visto: new Uint8Array(LW * LH) }; cl.hidden = false; cx.fillStyle = '#131114'; cx.fillRect(0, 0, LW, LH); for (const s of [8, 4, 2, 1]) { const F = []; for (let j = 0; j < LH; j += s) F.push(j); F.sort((a, b) => Math.abs(a - LH / 2) - Math.abs(b - LH / 2)); for (const j of F) lup.cola.push([s, j]); } lup.total = lup.cola.length; pie.textContent = 'Calculando…';
+    marcoL.pon((u) => { const c = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]][Math.round(u * 4)]; return [(x0 + c[0] * LW * d) * ES, 0.004, -(y0 + c[1] * LH * d) * ES]; });
+    if (!hilos) { const url = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })); hilos = Array.from({ length: Math.min(6, Math.max(1, (navigator.hardwareConcurrency || 3) - 1)) }, () => { const w = new Worker(url); w.onmessage = (e) => { if (!e.data.listo) pinta(e.data); w.libre = true; reparte(w); }; w.postMessage({ wasm }); return w; }); } else for (const w of hilos) if (w.libre) reparte(w);
+  }
+  function reparte(w) { if (!lup || !lup.cola.length || sub !== 'mapa') return; const [s, j] = lup.cola.shift(), L = lup; w.libre = false; w.postMessage({ id: L.id, s, j, x0: L.sx * L.x0, dx: L.sx * s * L.d, y: L.sy * (L.y0 + j * L.d), n: LW / s, tmax: MAPA.tmax }); }
+  function pinta({ id, s, j, n, f }) { if (!lup || id !== lup.id) return; const I = cx.createImageData(1, 1); for (let i = 0; i < n; i++) { const e = f[2 * i]; tinte(lup.sx < 0 ? cambiada(e) : e, f[2 * i + 1] / 255, I.data, 0); cx.fillStyle = `rgb(${I.data[0]},${I.data[1]},${I.data[2]})`; cx.fillRect(i * s, LH - j - s, s, s); } lup.hechas++; pie.textContent = lup.hechas < lup.total ? `Calculando: ${Math.floor(100 * lup.hechas / lup.total)} %. Toca un punto para probarlo.` : `Mide ${distancia(LW * lup.d)} de ancho. Toca un punto para probarlo.`; }
+  cl.addEventListener('click', (e) => { if (!lup) return; const r = cl.getBoundingClientRect(), i = Math.min(LW - 1, Math.floor((e.clientX - r.left) / r.width * LW)), j = Math.min(LH - 1, Math.floor((1 - (e.clientY - r.top) / r.height) * LH)), L = lup; if (L.sx * (L.x0 + i * L.d) < 0 || L.sy * (L.y0 + j * L.d) < 0) return; coloca(L.x0 + i * L.d, L.y0 + j * L.d, true); resuelve(); });
+
+  // ---------------- comun ----------------
+  const cuerpo = nodo('div'), sel = grupo('', [['copias', 'Copias'], ['mapa', 'Mapa de finales']], 'copias', (v) => { sub = v; pon(); }, 'ancho sub'), panel = nodo('div', {}, sel, cuerpo), distM = new Serie((S) => alCentro(S, [{ m: 1 }, { m: 1 }, { m: 1 }]), 600);
+  function pon() { cuerpo.replaceChildren(sub === 'copias' ? pCop : pMap); nube.visible = puntos.visible = sub === 'copias'; plano.visible = marcoL.visible = sub === 'mapa'; marcoL.visible &&= !!lup; if (sub === 'copias') { copias(); B.vista(0.5, 10.6, 4); B.bloom.strength = 0.25; } else { if (lup) for (const w of hilos) if (w.libre) reparte(w); coloca(...(p ? [sx * p[0], sy * p[1]] : [0.42, 0.9]), !!p); resuelve(); op = 1; B.vista(0, 12.4, 0.02); B.bloom.strength = 0; } M.pide?.(sub === 'copias'); }
+  const v3 = new THREE.Vector3(), rc = new THREE.Raycaster(), pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), enMapa = (v2) => { rc.setFromCamera(v2, B.cam); const h = rc.ray.intersectPlane(pl, v3); if (!h) return null; const s = peli.escala, x = h.x / s, y = -h.z / s; return Math.abs(x) < W * MAPA.paso && Math.abs(y) < H * MAPA.paso ? [x, y] : null; };
+  const M = {
+    id: 'caos', nombre: 'Caos', g, panel, barra: [grupo('Ver', [['alto', 'Desde arriba'], ['lado', 'En ángulo']], '', (v) => (v === 'alto' ? B.vista(0, 12.4, 0.02) : B.vista(1.5, 7.5, 8)), 'accion')], peli, velocidades: [[0.25, 'Muy lento'], [0.5, 'Lento'], [1, 'Normal'], [3, 'Rápido'], [10, 'Muy rápido']], vel: 1, etiquetaGrafica: '',
+    entra() { pon(); return sub === 'copias'; }, empieza() { if (sub === 'mapa') suelto = true; }, reinicia() { peli.va(0); peli.rehaz(); if (sub === 'copias') { for (const e of estelas) e.vacia(); } else suelto = true; }, acabado: () => peli.acabado,
+    agarra(v2) { if (sub !== 'mapa' || (suelto && peli.t > 0)) return false; const h = enMapa(v2); if (!h) return false; coge = true; coloca(...h); return true; }, lleva(v2) { const h = enMapa(v2); if (h) coloca(...h); }, suelta() { resuelve(); },
+    cuadro(t, dt, corre) {
+      peli.vel = M.vel; peli.cuadro(dt, corre && (sub === 'copias' || suelto), t);
+      if (sub === 'copias') {
+        const s = peli.escala, f = 3 / peli.o.r0, now = peli.t, salto = Math.abs(now - tAnt) > 0.6 || now < tAnt; if (now !== tAnt || !medio) { const nm = salto ? 1 : Math.min(5, Math.ceil((now - tAnt) / 0.03)) || 1; for (let k = 0; k < NC; k++) { const T = Ts[k]; if (T.tFin < now) T.calcula(now, 6); for (let r = 1; r < nm; r++) { const u = tAnt + (now - tAnt) * r / nm, P = T.en(u); for (let i = 0; i < 3; i++) estelas[i].mete(P[6 * i] * f, P[6 * i + 1] * f, P[6 * i + 2] * f, u, k); } const P = T.en(now); for (let i = 0; i < 3; i++) { if (salto) estelas[i].mete(0, 0, 0, -1e9, k); estelas[i].mete(P[6 * i] * f, P[6 * i + 1] * f, P[6 * i + 2] * f, now, k); const o = 3 * (i * NC + k); pp[o] = P[6 * i] * s; pp[o + 1] = P[6 * i + 2] * s; pp[o + 2] = -P[6 * i + 1] * s; } } gp.attributes.position.needsUpdate = true; tAnt = now; medio = 1; }
+        nube.scale.setScalar(peli.zoom); for (const e of estelas) e.u.uT.value = now; const t0 = performance.now(); while (performance.now() - t0 < 7 && sep.length * DT < tmax) { const u = sep.length * DT; let bien = T0.calcula(u, 4); for (const T of Ts) bien = T.calcula(u, 4) && bien; if (!bien) break; sep.push(separa(u).sort((a, b) => a - b)); }
+      } else { op += ((suelto && peli.t > 0 ? 0.3 : 1) - op) * Math.min(1, dt * 3); plano.material.opacity = op; if (peli.t > TgM * 0.98) TgM *= 1.6; if (suelto && res && peli.T.fuga && peli.t > peli.T.fuga.t + 12 && corre) M.pide?.(false); }
+    },
+    etiquetas(E) { if (sub === 'copias') for (let i = 0; i < 3; i++) E(NOM[i], peli.pos[i], 0.05); else for (let i = 0; i < 3; i++) E(NOM[sx < 0 && i < 2 ? 1 - i : i], peli.pos[i], 0.05, i === 2 && peli.t === 0 ? 'arrástrala' : '', 'sel'); },
+    texto() {
+      const t = peli.t; if (sub === 'copias') {
+        const s = separa(t).sort((a, b) => a - b), md = s[NC >> 1], n = cuentaFinales(), rota = sep.findIndex((v) => v[NC >> 1] > 0.1), aqui = rota >= 0 && t >= rota * DT, d0 = dif / 1000 / UA; let ritmoL = null; { const a = sep.findIndex((v) => v[NC >> 1] > d0 * 30), b = sep.findIndex((v) => v[NC >> 1] > 0.01); if (b > a + 20 && q.id !== 'ocho') ritmoL = (b - a) * DT / Math.log10(sep[b][NC >> 1] / sep[a][NC >> 1]); }
+        infoC.pon([['Diferencia al empezar', dif >= 1000 ? `${es(dif / 1000, 4)} km` : `${dif} m`], ['Diferencia ahora', distancia(Math.max(md, 1e-15))], ...(ritmoL ? [['Se multiplica por 10', `cada ${tiempo(ritmoL)}`]] : []), ...(rota >= 0 ? [['Se pierde el rastro', `a los ${tiempo(rota * DT)}`]] : [])]);
+        return [tiempo(t), q.id === 'ocho' ? `<b>Aquí no hay caos.</b> El ocho es estable: la diferencia crece despacio y las ${NC} copias siguen juntas.` : aqui ? `<b>Ya no se puede predecir.</b> ${dif >= 1000 ? es(dif / 1000, 4) + ' km' : dif + ' metro'} de diferencia al empezar y cada copia va por su lado.${n[0] < NC ? ' Ni siquiera se va la misma estrella en todas.' : ''}` : `<b>${NC} copias casi iguales.</b> Parecen un solo trío, pero en cada copia la estrella 1 empieza a ${dif >= 1000 ? es(dif / 1000, 4) + ' km' : dif + ' metro'} de su sitio. Mira cómo crece la diferencia en la gráfica.`];
+      }
+      const S = peli.P, fuera = res && peli.T.fuga && t >= peli.T.fuga.t; infoM.pon([['Estrella 3', `x = ${es(sx * p[0], lup ? 8 : 4)}`.replace('-', '−')], ['', `y = ${es(sy * p[1], lup ? 8 : 4)} ua`.replace('-', '−')], ...(res ? [['Se irá', res.q ? NOM[res.q - 1].toLowerCase() : 'ninguna aún'], [res.q ? 'Cuándo' : 'Calculado hasta', tiempo(res.q ? res.t : MAPA.tmax)]] : [])]);
+      const i = peli.T.fuga?.q; return [t > 0 ? tiempo(t) : 'Mapa de finales', fuera ? `<b>Se va la ${NOM[sx < 0 && i < 2 ? 1 - i : i].toLowerCase()}</b>, a ${veloz(Math.hypot(S[6 * i + 3], S[6 * i + 4], S[6 * i + 5]))}, como decía el mapa.` : t > 0 ? '<b>Tres estrellas que caen.</b> Empezaron quietas, así que todo ocurre en un plano. Una acabará despedida.' : '<b>Cada punto es un comienzo.</b> Las tres estrellas se sueltan quietas. El color del punto dice cuál se irá si la 3 empieza ahí, y es más claro cuanto antes ocurre. Donde los colores se mezclan, nadie puede saberlo a ojo.'];
+    },
+    grafica(c, w, h) {
+      if (sub === 'mapa') { M.etiquetaGrafica = 'Distancia de cada estrella al centro de masas a lo largo del tiempo'; const X = graficaDist(c, w, h, distM.pon(peli.T, TgM), TgM, ladoL()); return { x: X.X(Math.min(peli.t, TgM)), M: X }; }
+      M.etiquetaGrafica = 'Separación entre las copias a lo largo del tiempo'; const y0 = dif / 1000 / UA * 0.3, NMB = [[1e-3 / UA, '1 m'], [1 / UA, '1 km'], [1e3 / UA, '1000 km'], [1e6 / UA, '1 millón de km'], [1, '1 ua']], X = marco(c, w, h, { x: [0, Tg], y: [y0, 30], ty: NMB.map((v) => v[0]), fy: (v) => NMB.find((n) => n[0] === v)[1], ...ejeT(Tg, w), logy: true, ml: w > 620 ? 108 : 96, titulo: w > 520 ? 'Separación entre cada copia y el original' : 'Separación' }), paso = Math.max(1, Math.floor(sep.length / 500)), L = sep.filter((_, i) => i % paso === 0 && i);
+      X.den(() => { c.globalAlpha = 0.35; for (const k of [0, NC >> 2, 3 * NC >> 2, NC - 1]) traza(c, L.map((v, i) => [X.X((i + 1) * paso * DT), X.Y(Math.max(v[k], y0))]), '#b9b0ae', 1); c.globalAlpha = 1; traza(c, L.map((v, i) => [X.X((i + 1) * paso * DT), X.Y(Math.max(v[NC >> 1], y0))]), '#fff0cf', 2); }); return { x: X.X(peli.t), M: X };
+    },
+    arrastra(X, x) { const v = X.xInv(x); if (sub === 'copias') { T0.calcula(v, 40); for (const T of Ts) T.calcula(v, 4); } else suelto = true; peli.va(v); }, mueve(k) { peli.va(peli.t + k * (sub === 'copias' ? Tg : TgM)); },
+  }; return M;
+}
