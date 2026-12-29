@@ -1,0 +1,55 @@
+<div id="t-real"><h2>¿Es real?</h2>
+<p>Todos los movimientos se calculan con la ley de la gravedad de Newton, en tu aparato y mientras los ves. Lo único que viene ya hecho es el mapa de finales, porque lleva media hora.</p>
+<h2>Qué se calcula</h2>
+<ul>
+<li><b>Tres estrellas.</b> Cada una atrae a las otras dos. No existe una fórmula general para saber dónde estarán, así que se avanza paso a paso. Los pasos se acortan solos cuando dos se acercan.</li>
+<li><b>Caos.</b> Treinta tríos que solo se diferencian en un metro, y un mapa con 307 200 comienzos distintos. Cada punto del mapa es un trío seguido durante 16 años o hasta que una estrella se va.</li>
+<li><b>Puntos de Lagrange.</b> Dos cuerpos en órbita circular y un tercero tan ligero que no los mueve.</li>
+<li><b>Tríos reales.</b> Las masas y las órbitas de partida son las medidas. Lo demás, como el giro de la órbita de la Luna, sale solo.</li>
+</ul>
+<h2>Comprobado</h2>
+<table><thead><tr><th>Qué</th><th>Aquí</th><th>Referencia</th></tr></thead><tbody>
+<tr><td>Pitagórico: paso más cercano</td><td>0,00042 en t = 15,83</td><td>0,0004 en t = 15,83 (Szebehely y Peters)</td></tr>
+<tr><td>Pitagórico: velocidad de la que se va</td><td>2,73</td><td>unas 2,7</td></tr>
+<tr><td>Vuelta del perigeo de la Luna</td><td>8,9 años</td><td>8,85 años</td></tr>
+<tr><td>Vuelta de los nodos de la Luna</td><td>18,3 años</td><td>18,6 años</td></tr>
+<tr><td>Kozai-Lidov a 75°: alargamiento máximo</td><td>0,946</td><td>0,943 (teoría)</td></tr>
+<tr><td>Masa a la que L4 deja de ser estable</td><td>entre 3,7 y 4,0 %</td><td>3,85 % (Routh)</td></tr>
+<tr><td>Órbita del Webb: medio ancho</td><td>822 000 km</td><td>hasta 832 000 km</td></tr>
+</tbody></table>
+<p class="g">En el pitagórico, distancias y tiempos van en las unidades del artículo: 1 de distancia es aquí 1 ua y 1 de tiempo, 58 días.</p>
+<h2>Hasta dónde fiarse</h2>
+<ul>
+<li>El ordenador trabaja con 16 cifras. En un trío caótico ese redondeo crece como cualquier otra diferencia, así que el final de un trío muy enredado es <b>un</b> final posible y no una predicción. En el mapa se ve: donde los colores se mezclan, un cambio mínimo da otro resultado.</li>
+<li>El mapa y la simulación usan exactamente las mismas operaciones. Por eso coinciden siempre entre sí.</li>
+</ul>
+<h2>Qué se simplifica</h2>
+<ul>
+<li>Los cuerpos son puntos: no chocan, no se deforman y no se funden. Cuando dos soles pasan tan cerca que se habrían tocado, la simulación lo avisa.</li>
+<li>No hay relatividad, ni mareas, ni presión de la luz.</li>
+<li>En «Puntos de Lagrange» las órbitas de los dos grandes son círculos perfectos. Las de verdad son algo alargadas.</li>
+<li>El Webb corrige aquí su rumbo una vez por vuelta, de golpe. El de verdad lo hace cada tres semanas, con empujones muy pequeños.</li>
+<li>La temperatura del planeta es la de equilibrio, sin atmósfera, y supone que las estrellas brillan como su masa elevada a 3,5. Al añadirlo, el trío se agranda para que empiece a 10 °C: con la ley de Newton, el mismo movimiento vale a cualquier tamaño.</li>
+<li>La órbita de Próxima tiene un margen de error del 5 al 10 %.</li>
+</ul>
+<h2>Qué es solo dibujo</h2>
+<ul>
+<li>Las estrellas y los planetas se dibujan mucho mayores de lo que son. La Tierra y la Luna, en el viaje de ida y vuelta, están casi a escala.</li>
+<li>Los colores azul, naranja y rosa son para distinguir las estrellas, no su temperatura.</li>
+<li>En «Tríos reales», el Sol visto desde la Tierra y la segunda estrella del caso Kozai-Lidov están mucho más lejos. Solo se marca hacia dónde quedan.</li>
+<li>El relieve de «Puntos de Lagrange» está comprimido con una raíz cuadrada para que se vea todo.</li>
+<li>La vista se frena en los encuentros más cercanos y se aleja cuando el trío se abre.</li>
+</ul>
+<h2>Fuentes</h2>
+<ul>
+<li>Pitagórico: Burrau (1913); Szebehely y Peters (1967), <i>Astronomical Journal</i> 72, 876.</li>
+<li>El ocho: Moore (1993); Chenciner y Montgomery (2000), con las cifras de Carles Simó.</li>
+<li>Mariposa, polilla, libélula y demás: Šuvakov y Dmitrašinović (2013), <i>Physical Review Letters</i> 110, 114301. Aquí se han afinado hasta 13 cifras.</li>
+<li>Mapa de finales: es el problema de caída libre de Agekyan y Anosova, el mismo que usan Boekholt, Portegies Zwart y Valtonen (2020) para estudiar el caos.</li>
+<li>Método de cálculo: serie de Taylor de orden 20 con el paso de Jorba y Zou (2005).</li>
+<li>Kepler-16: Doyle y otros (2011). Límite de estabilidad: Holman y Wiegert (1999).</li>
+<li>Alfa Centauri: Akeson y otros (2021). Próxima: Kervella, Thévenin y Lovis (2017).</li>
+<li>Efecto Kozai-Lidov: Naoz (2016).</li>
+<li>2010 SO16: Christou y Asher (2011). Webb: documentación de la NASA y el STScI.</li>
+<li>Masas del sistema solar: parámetros astrodinámicos del JPL.</li>
+</ul></div>

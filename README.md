@@ -14,6 +14,7 @@ Vale para Mac, Windows y Linux, con una versión reciente de Chrome, Safari, Fir
 | [Reacciones nucleares](simulaciones/reacciones/LEEME.md) | Choques entre núcleos y las cadenas que van del hidrógeno al hierro |
 | [Las órbitas del sistema solar](simulaciones/orbitas/LEEME.md) | La historia de las órbitas, desde el disco de gas hasta hoy |
 | [Fuerzas de marea](simulaciones/mareas/LEEME.md) | Las mareas de la Tierra, la Luna que se aleja, el límite de Roche y una estrella rota por un agujero negro |
+| [El problema de los tres cuerpos](simulaciones/tres-cuerpos/LEEME.md) | Tríos que se repiten y tríos caóticos, puntos de Lagrange y sistemas reales como Alfa Centauri |
 
 ## Añadir una simulación o cambiar algo
 
